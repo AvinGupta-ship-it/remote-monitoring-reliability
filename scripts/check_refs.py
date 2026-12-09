@@ -13,10 +13,11 @@ import argparse
 import json
 import re
 import sys
+import time
 import unicodedata
 from pathlib import Path
 from typing import Any
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 ENTRY_RE = re.compile(r"@(\w+)\s*\{\s*([^,]+),(.*?)\n\}", re.S)
@@ -45,10 +46,21 @@ def normalise(s: str) -> str:
     return s.strip()
 
 
-def crossref(doi: str) -> dict[str, Any]:
+def crossref(doi: str, attempts: int = 6) -> dict[str, Any]:
+    """Resolve a DOI through Crossref, retrying with backoff when rate-limited."""
     req = Request(f"https://api.crossref.org/works/{doi}", headers={"User-Agent": "remotemon-check-refs/1.0"})
-    with urlopen(req, timeout=30) as resp:
-        return json.load(resp)["message"]
+    delay = 2.0
+    for attempt in range(attempts):
+        try:
+            with urlopen(req, timeout=30) as resp:
+                return json.load(resp)["message"]
+        except HTTPError as exc:
+            if exc.code in (429, 500, 502, 503, 504) and attempt < attempts - 1:
+                time.sleep(delay)
+                delay *= 2
+                continue
+            raise
+    raise URLError("unreachable")
 
 
 def check_entry(e: dict[str, str], offline: bool) -> list[str]:
@@ -91,6 +103,8 @@ def main(argv: list[str] | None = None) -> int:
     problems: list[str] = []
     for e in entries:
         p = check_entry(e, args.offline)
+        if "doi" in e and not args.offline:
+            time.sleep(1.0)  # pace requests to the public Crossref API
         status = "ok" if not p else "FAIL"
         print(f"{status:4s} {e['key']} {e.get('doi', '(no doi)')}")
         problems.extend(p)
