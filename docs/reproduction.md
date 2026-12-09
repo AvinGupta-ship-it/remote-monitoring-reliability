@@ -48,11 +48,11 @@ seed 20261209); the wall-clock times are recorded in `results/summary/run.json`.
 | E3 data access (27 exact and 27 simulation runs) | about 1 min |
 | E4 inspection (20 exact, 10 simulation runs) | under 1 min |
 | E5 shut-off PFD | under 1 min |
-| E6 grouped Sobol (24,576 exact evaluations on all cores) | about 10 to 25 min (23 min in the recorded run, while other processes were competing for cores) |
+| E6 grouped Sobol (24,576 exact evaluations on all cores) | about 22 min |
 | E7 anomaly duration (40 exact, 9 simulation runs) | about 3 min |
 | Figures and documents | about 1 min |
 
-Total: about 25 to 40 minutes. `make quick` takes a few minutes. The largest exact
+Total: about 35 minutes (two recorded runs: 33 and 32 minutes of experiments plus figures and documents). `make quick` takes a few minutes. The largest exact
 chain (architecture A8 with a transient anomaly) has about 20,000 states and needs about
 50,000 uniformization terms for a two-year horizon.
 
