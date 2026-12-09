@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "remote-monitoring-reliability: time to awareness for monitoring-to-oversight chains at remote CO2 injection facilities"
+type: software
+version: 1.0.0
+date-released: "2026-12-09"
+license: BSD-3-Clause
+repository-code: "https://github.com/AvinGupta-ship-it/remote-monitoring-reliability"
+authors:
+  - family-names: Gupta
+    given-names: Avin
+    email: iamavingupta@gmail.com
+keywords:
+  - reliability
+  - continuous-time Markov chain
+  - phase-type distribution
+  - discrete-event simulation
+  - Class VI
+  - underground injection control

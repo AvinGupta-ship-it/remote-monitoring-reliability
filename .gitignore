@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+dist/
+build/
+*.egg-info/
+# Raw downloads are fetched by scripts/fetch_data.py (see data/MANIFEST.yaml)
+data/raw/**/*.pdf
+# Generated outputs; small summaries and tables are kept
+results/*
+!results/summary/
+!results/summary/**
+!results/tables/
+!results/tables/**
+comment/_build/
+comment/*.aux
+comment/*.log

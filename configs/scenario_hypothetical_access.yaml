@@ -1,0 +1,26 @@
+# Repair-access scenarios (Section 1.B.2, E2). ALL HYPOTHETICAL: no Alaska-specific logistics
+# value is assumed. States are visited cyclically; access_time is T_access(s).
+access_scenarios:
+  scenario_hypothetical_road:
+    label: "Road access year-round (hypothetical)"
+    hypothetical: true
+    states:
+      - {name: open, mean_sojourn: inf, access_time: "6 hour", accessible: true}
+  scenario_hypothetical_seasonal:
+    label: "Seasonal access: 8 months open, 4 months closed (hypothetical)"
+    hypothetical: true
+    states:
+      - {name: open, mean_sojourn: "240 day", access_time: "12 hour", accessible: true}
+      - {name: closed, mean_sojourn: "120 day", access_time: "12 hour", accessible: false}
+  scenario_hypothetical_aircraft:
+    label: "Aircraft-dependent: weather windows of 3 days, closures of 2 days (hypothetical)"
+    hypothetical: true
+    states:
+      - {name: flyable, mean_sojourn: "3 day", access_time: "12 hour", accessible: true}
+      - {name: grounded, mean_sojourn: "2 day", access_time: "12 hour", accessible: false}
+  scenario_hypothetical_extended:
+    label: "Extended closures: 60 days open, 30 days closed (hypothetical)"
+    hypothetical: true
+    states:
+      - {name: open, mean_sojourn: "60 day", access_time: "24 hour", accessible: true}
+      - {name: closed, mean_sojourn: "30 day", access_time: "24 hour", accessible: false}

@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Set up Python
+        run: uv python install 3.12
+      - name: Install
+        run: uv sync --all-extras --frozen
+      - name: Lint
+        run: |
+          uv run ruff check src tests scripts figures
+          uv run ruff format --check src tests scripts figures
+      - name: Type check
+        run: uv run mypy src
+      - name: Tests
+        run: uv run pytest
+      - name: Reference check
+        run: uv run python scripts/check_refs.py comment/references.bib
+      - name: Quick reproduction
+        run: make quick

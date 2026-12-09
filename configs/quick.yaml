@@ -1,0 +1,101 @@
+# Reduced configuration for continuous integration (make quick).
+include:
+  - components.yaml
+  - architectures.yaml
+  - scenario_hypothetical_access.yaml
+  - oversight.yaml
+name: quick
+seed: 20261209
+results_dir: results/quick
+numerics:
+  t_max: "365 day"
+  grid_points: 80
+  t_min: "0.05 hour"
+  uniformization_tol: 1.0e-10
+experiments:
+  e1:
+    architectures: [A1, A3, A7]
+    anomalies: [annulus_pressure, transient_pressure_24h]
+    access_scenario: scenario_hypothetical_seasonal
+    verification_architectures: [A1]
+    verification_anomalies: [annulus_pressure]
+    des:
+      trajectories: 6
+      horizon: "20 year"
+      warmup: "5 year"
+      anomalies_per_trajectory: 100
+      timers: exponential
+      repairs: markov
+  e2:
+    architectures: [A1, A7]
+    anomaly: annulus_pressure
+    scenarios: [scenario_hypothetical_road, scenario_hypothetical_seasonal, scenario_hypothetical_aircraft, scenario_hypothetical_extended]
+    closure_fraction_grid: [0.05, 0.3]
+    closure_duration_grid_days: [7, 90]
+    surface_architecture: A1
+  e3:
+    architecture: A1
+    anomaly: annulus_pressure
+    access_scenario: scenario_hypothetical_seasonal
+    access_modes: [realtime, periodic, none]
+    regulator_review_periods_days: [7]
+    report_compliance: [0.95]
+    des:
+      trajectories: 6
+      horizon: "20 year"
+      warmup: "5 year"
+      anomalies_per_trajectory: 100
+      timers: deterministic
+      repairs: general
+  e4:
+    architecture: A1
+    anomalies: [annulus_pressure, transient_pressure_24h]
+    access_scenario: scenario_hypothetical_seasonal
+    inspection_periods_days: [91, 365]
+    des:
+      trajectories: 6
+      horizon: "20 year"
+      warmup: "5 year"
+      anomalies_per_trajectory: 100
+      timers: deterministic
+      repairs: general
+  e5:
+    proof_test_intervals_months: [3, 12, 36]
+    ccf_betas: [0.05, 0.2]
+    des_years: 400
+    des_replicates: 4
+  e6:
+    base_architecture: A1
+    anomaly: annulus_pressure
+    access_scenario: scenario_hypothetical_seasonal
+    n_samples: 64
+    bootstrap: 20
+    workers: 0
+    parameters:
+      - {name: field_rate_multiplier, group: component, low: 1.0, high: 20.0, scale: log, hypothetical: true}
+      - {name: logger_failure_rate, group: component, low: 1.0e-6, high: 1.0e-4, scale: log, hypothetical: true}
+      - {name: telemetry_equipment_rate, group: component, low: 1.0e-6, high: 1.0e-4, scale: log, hypothetical: true}
+      - {name: telemetry_outage_mean_h, group: environment, low: 1.0, high: 48.0, scale: log, hypothetical: true}
+      - {name: grid_restore_h, group: environment, low: 1.0, high: 48.0, scale: log, hypothetical: true}
+      - {name: visit_mobilize_h, group: environment, low: 6.0, high: 240.0, scale: log, hypothetical: true}
+      - {name: closure_fraction, group: environment, low: 0.0, high: 0.5, scale: linear, hypothetical: true}
+      - {name: buffer_h, group: design, low: 0.0, high: 240.0, scale: linear, hypothetical: true}
+      - {name: telemetry_paths, group: design, low: 0.0, high: 1.0, scale: linear, hypothetical: true}
+      - {name: spt_units, group: design, low: 0.0, high: 1.0, scale: linear, hypothetical: true}
+      - {name: ccf_beta, group: design, low: 0.02, high: 0.2, scale: log, hypothetical: true}
+      - {name: operator_review_h, group: operation, low: 4.0, high: 168.0, scale: log, hypothetical: true}
+      - {name: regulator_review_h, group: operation, low: 24.0, high: 2160.0, scale: log, hypothetical: true}
+      - {name: inspection_h, group: operation, low: 720.0, high: 17520.0, scale: log, hypothetical: true}
+      - {name: report_compliance, group: operation, low: 0.7, high: 1.0, scale: linear, hypothetical: true}
+  e7:
+    architectures: [A1, A2]
+    access_scenario: scenario_hypothetical_seasonal
+    sensors: [spt]
+    durations_hours: [1, 24, 168]
+    des:
+      trajectories: 6
+      horizon: "20 year"
+      warmup: "5 year"
+      anomalies_per_trajectory: 100
+      timers: deterministic
+      repairs: general

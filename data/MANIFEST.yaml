@@ -1,0 +1,134 @@
+# Provenance of every external input (Section 2.4 of the project manual).
+# Raw files are stored unmodified under data/raw/ but are not redistributed in git;
+# scripts/fetch_data.py downloads them and verifies the SHA-256 checksums listed here.
+# Source ranks follow Section 2.3: 1 regulation/docket, 2 agency dataset, 3 peer-reviewed or
+# standard, 4 national-laboratory report, 5 grey literature.
+retrieval_date: "2026-12-09"
+sources:
+  - id: fr_2026_22085
+    organization: Office of the Federal Register / U.S. Government Publishing Office
+    title: "Alaska Underground Injection Control (UIC) Program; Class VI Primacy (proposed rule), 91 FR 68091-68097, FR Doc. 2026-22085"
+    url: https://www.govinfo.gov/content/pkg/FR-2026-10-29/pdf/2026-22085.pdf
+    path: data/raw/docket/FR-2026-22085.pdf
+    sha256: dcd9d41c0fb0c8cdf4464755f0820616ad1e51c8eb93c94a2bde8216d9fe72cd
+    rank: 1
+    license: U.S. Government work, public domain
+    query: "Federal Register API https://www.federalregister.gov/api/v1/documents/2026-22085.json"
+    use: Verified docket facts; proposed 40 CFR 147.100 text; correction items.
+  - id: docket_0001
+    organization: U.S. EPA, Regulations.gov
+    title: "EPA-HQ-OW-2026-4588-0001, proposed rule document (comment document)"
+    url: https://www.regulations.gov/document/EPA-HQ-OW-2026-4588-0001
+    path: null
+    sha256: null
+    rank: 1
+    license: U.S. Government work, public domain
+    use: Confirmed open comment period (comments due December 14, 2026) and active Comment control on 2026-12-09.
+  - id: docket_0006
+    organization: U.S. EPA, Regulations.gov (submitted by the State of Alaska)
+    title: "Alaska Attorney General's Statement, EPA-HQ-OW-2026-4588-0006"
+    url: https://downloads.regulations.gov/EPA-HQ-OW-2026-4588-0006/content.pdf
+    path: data/raw/docket/EPA-HQ-OW-2026-4588-0006.pdf
+    sha256: a760560d42366d67efcba8df2c0ea6094e98b5849999b5e1b935e273f564c734
+    rank: 1
+    license: public docket document
+    use: Context only.
+  - id: docket_0008
+    organization: U.S. EPA, Regulations.gov (submitted by the State of Alaska)
+    title: "Alaska Class VI EPA MOA Unsigned, EPA-HQ-OW-2026-4588-0008 (10 pages)"
+    url: https://downloads.regulations.gov/EPA-HQ-OW-2026-4588-0008/content.pdf
+    path: data/raw/docket/EPA-HQ-OW-2026-4588-0008.pdf
+    sha256: 68d9209f36c492ec7441ef785ce12a5894fe00ad45246fa429de3bd8a2a951ba
+    rank: 1
+    license: public docket document
+    use: 40 CFR 145.25 analysis (compliance monitoring, inspection, information sharing).
+  - id: docket_0009
+    organization: U.S. EPA, Regulations.gov
+    title: "Alaska Statutes and Regulations, EPA-HQ-OW-2026-4588-0009"
+    url: https://www.regulations.gov/document/EPA-HQ-OW-2026-4588-0009
+    path: null
+    sha256: null
+    rank: 1
+    license: "Content restricted on Regulations.gov (reason shown: Copyrighted); not downloadable on 2026-12-09"
+    use: Not used; the regulation text was read from EPA-HQ-OW-2026-4588-0014 instead.
+  - id: docket_0010
+    organization: U.S. EPA, Regulations.gov (submitted by AOGCC)
+    title: "Alaska Class VI Program Description, EPA-HQ-OW-2026-4588-0010 (219 pages; 40 CFR 145.23 program description, May 2026, with permit application and permit templates)"
+    url: https://downloads.regulations.gov/EPA-HQ-OW-2026-4588-0010/content.pdf
+    path: data/raw/docket/EPA-HQ-OW-2026-4588-0010.pdf
+    sha256: acfd5177c49f8c8ce7f8cc08a8cec7c99fc7afb6b51db101fe53b7195630aa57
+    rank: 1
+    license: public docket document
+    use: Staffing, funding, inspection, data management and electronic reporting statements; permit template monitoring and reporting conditions.
+  - id: docket_0011
+    organization: U.S. EPA, Regulations.gov (submitted by AOGCC)
+    title: "Alaska Public Participation Activities, EPA-HQ-OW-2026-4588-0011 (193 pages)"
+    url: https://downloads.regulations.gov/EPA-HQ-OW-2026-4588-0011/content.pdf
+    path: data/raw/docket/EPA-HQ-OW-2026-4588-0011.pdf
+    sha256: fbdb140669677ae296f05336ee843d52327a818465c3e7a2a1e69f53c29ecf09
+    rank: 1
+    license: public docket document
+    use: State-level comments and AOGCC responses on staffing and oversight capacity (positions of commenters, not evidence).
+  - id: docket_0012
+    organization: U.S. EPA, Regulations.gov (submitted by AOGCC)
+    title: "Alaska Class VI Crosswalk (Federal/State Class VI Comparison Crosswalk, May 14, 2026), EPA-HQ-OW-2026-4588-0012 (213 pages)"
+    url: https://downloads.regulations.gov/EPA-HQ-OW-2026-4588-0012/content.pdf
+    path: data/raw/docket/EPA-HQ-OW-2026-4588-0012.pdf
+    sha256: 4b8cb013a151e8be17ed6ffba51659a94e5128d749f32bf4c75648e1fd6f169d
+    rank: 1
+    license: public docket document
+    use: Section-by-section mapping of 40 CFR 146.88-146.91 to 20 AAC 25 Article 9.
+  - id: docket_0014
+    organization: U.S. EPA, Regulations.gov (submitted by AOGCC)
+    title: "Alaska Class VI Statutes and Regulations (40 CFR 145.22(a)(5) compilation), EPA-HQ-OW-2026-4588-0014 (149 pages)"
+    url: https://downloads.regulations.gov/EPA-HQ-OW-2026-4588-0014/content.pdf
+    path: data/raw/docket/EPA-HQ-OW-2026-4588-0014.pdf
+    sha256: b4dcf6ce9c2d64c8c4a812430b1f4fd700acb06e65d5be0b356780847d5c81a4
+    rank: 1
+    license: public docket document
+    use: Text of 20 AAC 25.1230, 25.1240, 25.1250 and 25.1610.
+  - id: ecfr_part146_subpartH
+    organization: Office of the Federal Register, eCFR
+    title: "40 CFR 146.88, 146.89, 146.90, 146.91, 145.23, 145.25 (eCFR, current as of December 7, 2026)"
+    url: https://www.ecfr.gov/api/versioner/v1/full/2026-12-07/title-40.xml
+    path: null
+    sha256: null
+    rank: 1
+    license: U.S. Government work, public domain
+    query: "?section=146.88 (and 146.89, 146.90, 146.91, 145.23, 145.25)"
+    use: Federal requirement text.
+  - id: inl_ext_21_65055
+    organization: Idaho National Laboratory (for the U.S. Nuclear Regulatory Commission); OSTI
+    title: "Ma, Z., Wierman, T. E., Kvarfordt, K. J. (2021). Industry-Average Performance for Components and Initiating Events at U.S. Commercial Nuclear Power Plants: 2020 Update. INL/EXT-21-65055, Rev. 0. (Third update of NUREG/CR-6928.)"
+    url: https://www.osti.gov/servlets/purl/1847110
+    doi: 10.2172/1847110
+    path: data/raw/inl/INL-EXT-21-65055.pdf
+    sha256: fd7b697974ddb4db9400fefc2c70776d687ed2461dc2bf7e941630da70f3ae12
+    rank: 4
+    license: U.S. Government work, public domain
+    use: Industry-average failure rates and uncertainty distributions for pressure and temperature sensor/transmitters, process logic, batteries, battery chargers, inverters, buses, diesel generators and valves (transcribed in data/transcribed/).
+  - id: epa_816_r_13_001
+    organization: U.S. EPA Office of Water
+    title: "Geologic Sequestration of Carbon Dioxide: UIC Program Class VI Well Testing and Monitoring Guidance, EPA 816-R-13-001, March 2013"
+    url: https://www.epa.gov/sites/default/files/2015-07/documents/epa816r13001.pdf
+    path: data/raw/epa/EPA-816-R-13-001.pdf
+    sha256: 1344eb1fcdb55e128157a3736c25ca4c3a9fca9df1a48a82d4e72c5cf634004f
+    rank: 1
+    license: U.S. Government work, public domain
+    use: Monitoring practice context (continuous monitoring; semi-annual data submission; 24-hour reporting).
+  - id: epa_816_r_16_005
+    organization: U.S. EPA Office of Water
+    title: "Geologic Sequestration of Carbon Dioxide: UIC Program Class VI Well Recordkeeping, Reporting, and Data Management Guidance for Owners and Operators, EPA 816-R-16-005, September 2016"
+    url: https://www.epa.gov/sites/default/files/2016-09/documents/rrdm_guidance_for_operators_final_2016.pdf
+    path: data/raw/epa/EPA-816-R-16-005.pdf
+    sha256: 08c54a0ac292fb015a38dce41413ae3a93e7e06a17b81a0823609bcaa1dbcd43
+    rank: 1
+    license: U.S. Government work, public domain
+    use: Electronic reporting through the GSDT; emergency notifications within 24 hours.
+not_used:
+  - id: sintef_pds_handbook
+    reason: "URL https://www.sintef.no/en/projects/2014/pds-method-handbook/ resolved to a generic projects page on 2026-12-09; document not verified, so it is not cited. PFD formulas are taken from Rausand (2014), DOI 10.1002/9781118776353."
+  - id: frota_destro_2006_values
+    reason: "Frota & Destro (2006), DOI 10.2118/102700-MS, was verified through Crossref but its full text was not read; no numerical value is taken from it. Downhole gauge rates are hypothetical and labeled as such."
+  - id: nrcoe_inl_avgperf
+    reason: "https://nrcoe.inl.gov/AvgPerf returned HTTP 403 to a command-line client on 2026-12-09; the OSTI record of the same report (10.2172/1847110) is used instead."

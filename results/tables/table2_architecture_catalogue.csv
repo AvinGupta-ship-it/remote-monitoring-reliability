@@ -1,0 +1,9 @@
+architecture,label,description,dpg_units,spt_units,telemetry_paths,buffer_hours,power
+A1,"A1 baseline: single gauge set, single telemetry, no buffer, grid power",,1,1,1,0.0,grid
+A2,A2: A1 + 72 h store-and-forward buffer,,1,1,1,72.0,grid
+A3,A3: A1 + second independent telemetry path,,1,1,2,0.0,grid
+A4,A4: A1 + redundant surface transmitters,,1,2,1,0.0,grid
+A5,A5: A1 + dual downhole gauges,,2,1,1,0.0,grid
+A6,A6: A1 + redundant hybrid power,,1,1,1,0.0,hybrid
+A7,A7: dual telemetry + 72 h buffer + redundant transmitters,,1,2,2,72.0,grid
+A8,A8: A7 + dual gauges + hybrid power + 168 h buffer,,2,2,2,168.0,hybrid

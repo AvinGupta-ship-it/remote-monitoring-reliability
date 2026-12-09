@@ -1,0 +1,58 @@
+# Architecture catalogue A1-A8 (Section 1.E, E1). All are hypothetical design variants.
+architectures:
+  A1:
+    label: "A1 baseline: single gauge set, single telemetry, no buffer, grid power"
+    dpg_units: 1
+    spt_units: 1
+    telemetry_paths: 1
+    buffer_hours: 0
+    power: grid
+  A2:
+    label: "A2: A1 + 72 h store-and-forward buffer"
+    dpg_units: 1
+    spt_units: 1
+    telemetry_paths: 1
+    buffer_hours: "72 hour"
+    power: grid
+  A3:
+    label: "A3: A1 + second independent telemetry path"
+    dpg_units: 1
+    spt_units: 1
+    telemetry_paths: 2
+    buffer_hours: 0
+    power: grid
+  A4:
+    label: "A4: A1 + redundant surface transmitters"
+    dpg_units: 1
+    spt_units: 2
+    telemetry_paths: 1
+    buffer_hours: 0
+    power: grid
+  A5:
+    label: "A5: A1 + dual downhole gauges"
+    dpg_units: 2
+    spt_units: 1
+    telemetry_paths: 1
+    buffer_hours: 0
+    power: grid
+  A6:
+    label: "A6: A1 + redundant hybrid power"
+    dpg_units: 1
+    spt_units: 1
+    telemetry_paths: 1
+    buffer_hours: 0
+    power: hybrid
+  A7:
+    label: "A7: dual telemetry + 72 h buffer + redundant transmitters"
+    dpg_units: 1
+    spt_units: 2
+    telemetry_paths: 2
+    buffer_hours: "72 hour"
+    power: grid
+  A8:
+    label: "A8: A7 + dual gauges + hybrid power + 168 h buffer"
+    dpg_units: 2
+    spt_units: 2
+    telemetry_paths: 2
+    buffer_hours: "168 hour"
+    power: hybrid

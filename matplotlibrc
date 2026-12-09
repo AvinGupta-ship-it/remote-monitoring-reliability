@@ -1,0 +1,25 @@
+# Shared figure style (Section 2.1.6 of the project manual). Okabe-Ito categorical palette.
+figure.dpi : 150
+savefig.dpi : 300
+savefig.format : pdf
+pdf.fonttype : 42
+ps.fonttype : 42
+font.family : sans-serif
+font.sans-serif : DejaVu Sans, Arial, Helvetica
+font.size : 9
+axes.titlesize : 9.5
+axes.labelsize : 9
+legend.fontsize : 8
+xtick.labelsize : 8
+ytick.labelsize : 8
+axes.prop_cycle : cycler('color', ['0072B2', 'E69F00', '009E73', 'D55E00', 'CC79A7', '56B4E9'])
+axes.spines.top : False
+axes.spines.right : False
+axes.grid : True
+grid.color : d9d9d9
+grid.linewidth : 0.5
+grid.alpha : 0.8
+lines.linewidth : 1.6
+lines.markersize : 4
+legend.frameon : False
+figure.constrained_layout.use : True

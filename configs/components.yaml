@@ -1,0 +1,112 @@
+# Component parameters (Section 1.C). Rates are per hour; times in hours unless a unit is given.
+# Values with source rank 4 are industry-average nuclear-plant data from INL/EXT-21-65055
+# (2020 update of NUREG/CR-6928) used as priors with the transfer assumption that field
+# instrumentation at an injection site is no more reliable than nuclear-grade equipment.
+# Values marked hypothetical: true are scenario assumptions, not measurements.
+components:
+  downhole_gauge:
+    description: "Permanent downhole pressure/temperature gauge; replacement needs a workover"
+    failure_rate: "3.8e-5 1/hour"      # MTTF 3 years, HYPOTHETICAL
+    weibull_shape: 1.0
+    ccf_beta: 0.05                      # HYPOTHETICAL beta factor for dual gauges
+    logistics:
+      detect: "24 hour"                 # HYPOTHETICAL
+      mobilize: "7 day"                 # HYPOTHETICAL (rig mobilization)
+      fix: "30 day"                     # HYPOTHETICAL workover duration
+      fix_phases: 1
+      fix_kind: lognormal
+      fix_sigma_log: 0.5
+    source:
+      source_id: hypothetical_dpg
+      rank: 9
+      hypothetical: true
+      range_low: 1.14e-5
+      range_high: 1.14e-4
+      citation: "Hypothetical; permanent downhole gauge lifetimes have been analysed with survival models (Frota and Destro 2006, doi:10.2118/102700-MS), but no numerical value is taken from that paper."
+  surface_transmitter:
+    description: "Surface injection-pressure / annulus-pressure transmitter set"
+    failure_rate: "8.22e-7 1/hour"      # INL/EXT-21-65055 Table 131 (STP FTOP mean), p. A-85
+    weibull_shape: 1.0
+    ccf_beta: 0.05                      # HYPOTHETICAL
+    logistics:
+      detect: "24 hour"                 # HYPOTHETICAL (stuck-reading diagnosis)
+      mobilize: "24 hour"               # HYPOTHETICAL
+      fix: "8 hour"                     # HYPOTHETICAL
+      fix_phases: 1
+      fix_kind: lognormal
+      fix_sigma_log: 0.5
+    source:
+      source_id: inl_ext_21_65055
+      rank: 4
+      hypothetical: false
+      range_low: 3.23e-9
+      range_high: 3.16e-6
+      citation: "Ma, Wierman and Kvarfordt (2021), INL/EXT-21-65055, Table 131, p. A-85: sensor/transmitter pressure, fail to operate, mean 8.22E-07/h (5%-95%: 3.23E-09 to 3.16E-06)."
+  data_logger:
+    description: "Data logger / RTU with local storage"
+    failure_rate: "1.0e-5 1/hour"       # HYPOTHETICAL (MTTF about 11 years)
+    logistics:
+      detect: "4 hour"                  # HYPOTHETICAL (missing-data detection)
+      mobilize: "24 hour"
+      fix: "8 hour"
+      fix_kind: lognormal
+      fix_sigma_log: 0.5
+    source:
+      source_id: hypothetical_logger
+      rank: 9
+      hypothetical: true
+      range_low: 1.0e-6
+      range_high: 1.0e-4
+      citation: "Hypothetical."
+  grid_power:
+    description: "Grid supply outage (restored by the utility, no site visit)"
+    failure_rate: "6.9e-4 1/hour"       # about one outage per 60 days, HYPOTHETICAL
+    repair:
+      mean: "8 hour"                    # HYPOTHETICAL restoration time
+      kind: lognormal
+      sigma_log: 0.8
+    source:
+      source_id: hypothetical_grid
+      rank: 9
+      hypothetical: true
+      range_low: 1.0e-4
+      range_high: 5.0e-3
+      citation: "Hypothetical."
+  hybrid_power_unit:
+    description: "One train of a solar-battery-generator hybrid supply (charger + inverter + battery)"
+    failure_rate: "5.66e-6 1/hour"      # sum of BCH 1.76E-06, INV 3.49E-06, BAT 4.05E-07 (INL/EXT-21-65055 Tables 86, 98, 89)
+    ccf_beta: 0.10                      # HYPOTHETICAL
+    logistics:
+      detect: "1 hour"
+      mobilize: "24 hour"
+      fix: "8 hour"
+      fix_kind: lognormal
+      fix_sigma_log: 0.5
+    source:
+      source_id: inl_ext_21_65055
+      rank: 4
+      hypothetical: false
+      range_low: 2.9e-7
+      range_high: 1.7e-5
+      citation: "Ma, Wierman and Kvarfordt (2021), INL/EXT-21-65055: battery charger FTOP 1.76E-06/h (Table 86, p. A-62), inverter FTOP 3.49E-06/h (Table 98, p. A-69), battery FTOP 4.05E-07/h (Table 89, p. A-63); range from the 5%-95% values."
+  telemetry:
+    description: "Telemetry path (satellite, cellular or radio)"
+    equipment_failure_rate: "1.0e-5 1/hour"   # HYPOTHETICAL
+    equipment_ccf_beta: 0.05                   # HYPOTHETICAL
+    logistics:
+      detect: "4 hour"
+      mobilize: "24 hour"
+      fix: "8 hour"
+      fix_kind: lognormal
+      fix_sigma_log: 0.5
+    outage_rate: "1.39e-3 1/hour"       # carrier outage about once per 30 days, HYPOTHETICAL
+    outage_mean: "4 hour"               # HYPOTHETICAL
+    outage_kind: lognormal
+    outage_sigma_log: 0.8
+    source:
+      source_id: hypothetical_telemetry
+      rank: 9
+      hypothetical: true
+      range_low: 1.0e-6
+      range_high: 1.0e-4
+      citation: "Hypothetical; no primary telemetry availability source was verified."

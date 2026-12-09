@@ -1,0 +1,52 @@
+# Operator and regulator process parameters. Inspection period: AOGCC Program Description
+# (EPA-HQ-OW-2026-4588-0010, p. 21) lists "annual inspections and compliance follow-up
+# inspections of permitted facilities". Everything else is HYPOTHETICAL.
+oversight:
+  alarm_ack_mean: "1 hour"              # HYPOTHETICAL
+  alarm_phases: 2
+  p_missed_alarm: 0.05                  # HYPOTHETICAL
+  operator_review_period: "24 hour"     # HYPOTHETICAL daily data review
+  report_compliance: 0.95               # HYPOTHETICAL
+  report_delay_mean: "12 hour"          # HYPOTHETICAL (within the 24-hour requirement)
+  report_phases: 2
+  semiannual_period: "182.5 day"        # 40 CFR 146.91(a); 20 AAC 25.1610(b)
+  access_mode: periodic                 # HYPOTHETICAL baseline: periodic submission of continuous data
+  regulator_review_period: "7 day"      # HYPOTHETICAL (real-time access mode)
+  submission_period: "30 day"           # HYPOTHETICAL (periodic mode)
+  submission_review_delay: "7 day"      # HYPOTHETICAL
+  inspection_period: "365 day"          # Program Description p. 21 (annual inspections)
+  buffer_phases: 3
+  duration_phases: 2
+  source:
+    source_id: docket_0010
+    rank: 1
+    hypothetical: true
+    citation: "Inspection period from EPA-HQ-OW-2026-4588-0010 p. 21; all other values hypothetical."
+anomalies:
+  injection_pressure:
+    label: "Injection pressure exceeding the permit limit (persistent)"
+    sensors: [spt, dpg]
+    persistent: true
+  annulus_pressure:
+    label: "Loss of annulus pressure (persistent)"
+    sensors: [spt]
+    persistent: true
+  monitoring_zone:
+    label: "Unexpected pressure change in a monitoring zone (persistent)"
+    sensors: [dpg]
+    persistent: true
+  transient_pressure_24h:
+    label: "Transient injection-pressure excursion lasting 24 h"
+    sensors: [spt, dpg]
+    persistent: false
+    duration: "24 hour"
+sis:
+  lambda_du: "1.0e-6 1/hour"            # HYPOTHETICAL dangerous undetected rate of the shut-off loop
+  p_demand: 3.49e-4                     # PLP FTOP 1.60E-04 + AOV FTC 1.89E-04 (INL/EXT-21-65055 Tables 129 and 11)
+  proof_test_interval: "365 day"        # permit template: alarm and shut-off test at least every twelfth month (EPA-HQ-OW-2026-4588-0010, permit template p. 13)
+  ccf_beta: 0.10                        # HYPOTHETICAL
+  source:
+    source_id: inl_ext_21_65055
+    rank: 4
+    hypothetical: true
+    citation: "Per-demand terms from INL/EXT-21-65055 Table 129 (PLP FTOP mean 1.60E-04, p. A-84) and Table 11 (AOV FTC mean 1.89E-04, p. A-3); lambda_DU and beta hypothetical."

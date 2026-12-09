@@ -1,0 +1,13 @@
+component_code,description,failure_mode,parameter,unit,p05,median,mean,p95,distribution,alpha,beta,report_table,report_page,source_id
+STP,Sensor/transmitter pressure,FTOP,lambda,1/h,3.23E-09,3.74E-07,8.22E-07,3.16E-06,Gamma,0.500,6.083E+05,131,A-85,inl_ext_21_65055
+STT,Sensor/transmitter temperature,FTOP,lambda,1/h,3.30E-09,3.82E-07,8.40E-07,3.23E-06,Gamma,0.500,5.950E+05,131,A-85,inl_ext_21_65055
+STL,Sensor/transmitter level,FTOP,lambda,1/h,4.00E-10,4.63E-08,1.02E-07,3.91E-07,Gamma,0.500,4.916E+06,131,A-85,inl_ext_21_65055
+PLP,Process logic pressure,FTOP,p,1/demand,6.29E-07,7.28E-05,1.60E-04,6.15E-04,Beta,0.500,3.124E+03,129,A-84,inl_ext_21_65055
+BAT,Battery,FTOP,lambda,1/h,4.79E-09,2.21E-07,4.05E-07,1.42E-06,Gamma,0.63,1.57E+06,89,A-63,inl_ext_21_65055
+BCH,Battery charger,FTOP,lambda,1/h,1.09E-07,1.26E-06,1.76E-06,5.15E-06,Gamma,1.08,6.12E+05,86,A-62,inl_ext_21_65055
+INV,Inverter,FTOP,lambda,1/h,1.73E-07,2.41E-06,3.49E-06,1.05E-05,Gamma,0.99,2.82E+05,98,A-69,inl_ext_21_65055
+BUS_AC,Bus (electrical) AC,FTOP,lambda,1/h,2.91E-08,4.05E-07,5.88E-07,1.77E-06,Gamma,0.99,1.68E+06,101,A-70,inl_ext_21_65055
+EDG_FTS,Emergency diesel generator,FTS,p,1/demand,1.53E-03,2.19E-03,2.22E-03,3.02E-03,Beta,23.80,1.07E+04,61,A-48,inl_ext_21_65055
+EDG_FTR,Emergency diesel generator,FTR,lambda,1/h,3.90E-04,1.08E-03,1.18E-03,2.31E-03,Gamma,3.83,3.25E+03,61,A-48,inl_ext_21_65055
+AOV_FTC,Air-operated valve,FTC,p,1/demand,2.30E-06,1.04E-04,1.89E-04,6.64E-04,Beta,0.64,3.38E+03,11,A-3,inl_ext_21_65055
+SOV_FTOC,Solenoid-operated valve,FTOC,p,1/demand,2.89E-04,4.72E-04,4.83E-04,7.18E-04,Beta,13.50,2.79E+04,20,A-10,inl_ext_21_65055

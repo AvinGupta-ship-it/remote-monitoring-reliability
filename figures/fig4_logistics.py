@@ -1,0 +1,58 @@
+"""Figure 4: latency versus repair-access conditions (E2)."""
+
+from __future__ import annotations
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+from common import HYPO, OKABE_ITO, config_from_argv, load, results_hash, save, setup, style_for
+
+
+def main() -> None:
+    cfg = config_from_argv()
+    setup()
+    e2 = load(cfg, "e2")
+    surf = e2["surface"]
+    archs = sorted({s["architecture"] for s in surf})
+    fracs = sorted({s["closure_fraction"] for s in surf})
+    durs = sorted({s["closure_duration_days"] for s in surf})
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0))
+    for ai, aid in enumerate(archs):
+        for di, d in enumerate(durs):
+            ys = []
+            for f in fracs:
+                row = next(
+                    s
+                    for s in surf
+                    if s["architecture"] == aid and s["closure_fraction"] == f and s["closure_duration_days"] == d
+                )
+                ys.append(row["exact"]["metrics"]["p_op_24h"])
+            col, _ = style_for(di)
+            ls = "-" if ai == 0 else "--"
+            axes[0].plot(fracs, ys, color=col, ls=ls, marker="o", ms=3, label=f"{aid}, closure {d:g} d")
+    axes[0].set_xlabel("fraction of time the site is inaccessible")
+    axes[0].set_ylabel("P(operator aware within 24 h)")
+    axes[0].legend(fontsize=6, ncol=2)
+    sc = e2["scenarios"]
+    labels = [s["scenario"].replace("scenario_hypothetical_", "") for s in sc if s["architecture"] == archs[0]]
+    x = np.arange(len(labels))
+    width = 0.8 / max(len(archs), 1)
+    for ai, aid in enumerate(archs):
+        vals = [s["exact"]["metrics"]["q95_op_h"] for s in sc if s["architecture"] == aid]
+        axes[1].bar(x + ai * width, vals, width * 0.92, color=OKABE_ITO[ai], label=aid)
+    axes[1].set_xticks(x + width * (len(archs) - 1) / 2)
+    axes[1].set_xticklabels(labels, fontsize=7)
+    axes[1].set_yscale("log")
+    axes[1].set_ylabel("95th percentile operator latency (h)")
+    axes[1].legend(fontsize=7)
+    caption = (
+        f"Figure 4. Effect of repair access on operator awareness for anomaly type {e2['anomaly'].replace('_', ' ')} "
+        "(E2). Left: probability of operator awareness within 24 h against the fraction of time the site is "
+        "inaccessible, for several mean closure durations (two-state Markov-modulated access process). "
+        "Right: 95th-percentile operator latency for the named access scenarios. Exact Markov evaluation. " + HYPO
+    )
+    save(fig, cfg, "fig4_logistics", {"e2.json": results_hash(cfg, "e2")}, caption)
+
+
+if __name__ == "__main__":
+    main()

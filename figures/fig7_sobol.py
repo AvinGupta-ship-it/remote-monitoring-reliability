@@ -1,0 +1,57 @@
+"""Figure 7: grouped Sobol indices (E6)."""
+
+from __future__ import annotations
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+from common import HYPO, OKABE_ITO, config_from_argv, load, results_hash, save, setup
+
+
+def main() -> None:
+    cfg = config_from_argv()
+    setup()
+    e6 = load(cfg, "e6")
+    outputs = list(e6["outputs"].keys())
+    groups = e6["outputs"][outputs[0]]["group_names"]
+    fig, axes = plt.subplots(1, len(outputs), figsize=(7.4, 2.9), sharey=True)
+    x = np.arange(len(groups))
+    for ax, name in zip(axes, outputs, strict=True):
+        o = e6["outputs"][name]
+        ax.bar(
+            x - 0.2,
+            o["S1"],
+            0.38,
+            yerr=o["S1_conf"],
+            color=OKABE_ITO[0],
+            capsize=2,
+            error_kw={"lw": 0.8},
+            label="first order",
+        )
+        ax.bar(
+            x + 0.2,
+            o["ST"],
+            0.38,
+            yerr=o["ST_conf"],
+            color=OKABE_ITO[1],
+            capsize=2,
+            error_kw={"lw": 0.8},
+            label="total",
+        )
+        ax.set_xticks(x)
+        ax.set_xticklabels(groups, rotation=30, ha="right", fontsize=7)
+        ax.set_title(name.replace("_", " "), fontsize=8)
+        ax.set_ylim(0, 1.05)
+    axes[0].set_ylabel("Sobol index")
+    axes[0].legend(fontsize=7)
+    caption = (
+        "Figure 7. Grouped Sobol sensitivity indices (E6) of four outputs for architecture "
+        f"{e6['base_architecture']} and anomaly type {e6['anomaly'].replace('_', ' ')}: first-order and total "
+        "indices by parameter group (design, operation, environment, component) with 95 % bootstrap intervals; "
+        f"Saltelli sampling, N = {e6['n_samples']} ({e6['n_evaluations']} exact Markov evaluations). " + HYPO
+    )
+    save(fig, cfg, "fig7_sobol", {"e6.json": results_hash(cfg, "e6")}, caption)
+
+
+if __name__ == "__main__":
+    main()

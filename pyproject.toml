@@ -1,0 +1,73 @@
+[project]
+name = "remotemon"
+version = "1.0.0"
+description = "Stochastic reliability model of monitoring, telemetry, inspection and reporting chains at remote CO2 injection facilities"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "BSD-3-Clause" }
+authors = [{ name = "Avin Gupta", email = "iamavingupta@gmail.com" }]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "networkx>=3.2",
+    "SALib>=1.5",
+    "matplotlib>=3.8",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "pint>=0.23",
+    "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "hypothesis>=6.98",
+    "ruff>=0.4",
+    "mypy>=1.9",
+    "types-PyYAML",
+    "requests>=2.31",
+    "types-requests",
+]
+
+[project.scripts]
+remotemon = "remotemon.pipeline:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/remotemon"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "hypothesis>=6.98",
+    "ruff>=0.4",
+    "mypy>=1.9",
+    "types-PyYAML",
+    "requests>=2.31",
+    "types-requests",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests", "scripts", "figures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["scipy", "scipy.*", "SALib", "SALib.*", "networkx", "networkx.*", "matplotlib", "matplotlib.*", "pint", "pint.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
