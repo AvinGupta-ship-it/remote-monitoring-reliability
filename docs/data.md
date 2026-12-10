@@ -29,7 +29,7 @@ between 1 and 20 applied to the transferred rates.
 
 ## Hypothetical parameters
 
-Every value not listed above is hypothetical and is labelled so in
+Every value not listed above is hypothetical and is labeled so in
 `configs/components.yaml`, `configs/oversight.yaml`, `configs/scenario_hypothetical_access.yaml`
 and in the output tables (`hypothetical` column). This includes downhole-gauge lifetimes,
 data-logger and telemetry failure rates, carrier outage statistics, grid outage

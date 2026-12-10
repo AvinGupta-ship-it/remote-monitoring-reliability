@@ -122,7 +122,7 @@ class ComponentsConfig(StrictModel):
 
 
 class ArchitectureSpec(StrictModel):
-    """One entry of the architecture catalogue A1-A8."""
+    """One entry of the architecture catalog A1-A8."""
 
     label: str
     description: str = ""
@@ -166,7 +166,7 @@ class AccessScenarioSpec(StrictModel):
 
     @field_validator("hypothetical")
     @classmethod
-    def _labelled(cls, v: bool) -> bool:
+    def _labeled(cls, v: bool) -> bool:
         return v
 
 

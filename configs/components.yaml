@@ -22,7 +22,7 @@ components:
       hypothetical: true
       range_low: 1.14e-5
       range_high: 1.14e-4
-      citation: "Hypothetical; permanent downhole gauge lifetimes have been analysed with survival models (Frota and Destro 2006, doi:10.2118/102700-MS), but no numerical value is taken from that paper."
+      citation: "Hypothetical; permanent downhole gauge lifetimes have been analyzed with survival models (Frota and Destro 2006, doi:10.2118/102700-MS), but no numerical value is taken from that paper."
   surface_transmitter:
     description: "Surface injection-pressure / annulus-pressure transmitter set"
     failure_rate: "8.22e-7 1/hour"      # INL/EXT-21-65055 Table 131 (STP FTOP mean), p. A-85

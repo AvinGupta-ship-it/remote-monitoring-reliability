@@ -8,25 +8,27 @@ link-citations: true
 
 # 1. Purpose and scope
 
-This attachment condenses the methods, verification and results behind the comment on EPA's proposed approval of Alaska's Class VI primacy application (91 FR 68091, Docket EPA-HQ-OW-2026-4588). It is written for agency technical staff. The computations are reproducible from the repository `remote-monitoring-reliability` (commit {{ git_commit[:12] }}; `make all`, configuration `configs/{{ cfg_name }}.yaml`, seed {{ seed }}). Every number here is read from the result files of that run.
+This attachment condenses the methods, verification and results behind the comment on EPA's proposed approval of Alaska's Class VI primacy application (91 FR 68091, Docket EPA-HQ-OW-2026-4588). It is written for agency technical staff. The computations are reproducible from the repository `remote-monitoring-reliability` (code at commit {{ git_commit[:12] }} at the time of the build; `make all`, configuration `configs/{{ cfg_name }}.yaml`, seed {{ seed }}). Every number here is read from the result files of that run.
 
-The question studied is: for defined monitoring architectures and operational assumptions, what are the distributions of the time from the onset of an injection-related anomaly to (a) automatic protective action, (b) operator awareness and (c) regulator awareness; which component reliabilities, redundancies, repair logistics and review intervals control them; and how much do redundancy and data-access protocols change them. The physical signal is held fixed; only the observing and oversight system is modelled. All scenario parameters not taken from a cited source are hypothetical and are marked as such. No claim is made about any real facility.
+The question studied is: for defined monitoring architectures and operational assumptions, what are the distributions of the time from the onset of an injection-related anomaly to (a) automatic protective action, (b) operator awareness and (c) regulator awareness; which component reliabilities, redundancies, repair logistics and review intervals control them; and how much do redundancy and data-access protocols change them. The physical signal is held fixed; only the observing and oversight system is modeled. All scenario parameters not taken from a cited source are hypothetical and are marked as such. No claim is made about any real facility.
+
+Sections 2 and 3 describe the model and its parameters, Section 4 the verification, Section 5 the results of the seven experiments (Sections 5.1 to 5.7), Section 6 the limitations and Section 7 the reproduction. Figures and tables are numbered consecutively (Figures 1 to 8, Tables 1 to 4).
 
 # 2. Model
 
-**Chain.** Downhole pressure/temperature gauges (1 or 2), surface injection- and annulus-pressure transmitters (1 or 2), data logger with a store-and-forward buffer of B hours, power supply (grid, or a two-train hybrid), telemetry (1 or 2 independent paths, each subject to self-restoring carrier outages and to equipment failures that need a site visit), the operator control room (alarm handling with a missed-alarm probability and a periodic data review), reporting (24-hour report with a compliance probability, otherwise the semi-annual report), regulator data access (real-time portal, periodic submission, or none) and periodic inspection. Figure 1 is the schematic.
+**Chain.** Downhole pressure/temperature gauges (1 or 2), surface injection- and annulus-pressure transmitters (1 or 2), data logger with a store-and-forward buffer of $B$ hours, power supply (grid, or a two-train hybrid), telemetry (1 or 2 independent paths, each subject to self-restoring carrier outages and to equipment failures that need a site visit), the operator control room (alarm handling with a missed-alarm probability and a periodic data review), reporting (24-hour report with a compliance probability, otherwise the semi-annual report), regulator data access (real-time portal, periodic submission, or none) and periodic inspection. Figure 1 is the schematic.
 
 ![Figure 1. Chain schematic of the monitoring-to-oversight chain (no data; hypothetical structure).](fig1_chain_schematic.png)
 
-**Failures and repairs.** Each unit fails at constant rate λ. Redundant units use a beta-factor common-cause model (rate betaλ fails all units). Repairs that need a site visit take T_detect + T_mobilize + T_access(s) + T_fix, where s is the access state of a Markov-modulated environment (hypothetical cyclic states such as open and closed, with exponential sojourns); the repair job pauses while the site is inaccessible. Downhole-gauge replacement is a workover with a long fix time. In the exact evaluator repairs are exponential or Erlang; the simulator uses lognormal fix times and deterministic schedules.
+**Failures and repairs.** Each unit fails at a constant rate $\lambda$. Redundant units use a beta-factor common-cause model (a common-cause failure at rate $\beta\lambda$ fails all units). Repairs that need a site visit take $T_{\mathrm{detect}} + T_{\mathrm{mobilize}} + T_{\mathrm{access}}(s) + T_{\mathrm{fix}}$, where $s$ is the access state of a Markov-modulated environment (hypothetical cyclic states such as open and closed, with exponential sojourns); the repair job pauses while the site is inaccessible. Downhole-gauge replacement is a workover with a long fix time. In the exact evaluator repairs are exponential or Erlang; the simulator uses lognormal fix times and deterministic schedules.
 
-**Anomalies and awareness.** Anomalies arrive as a Poisson process, so by the PASTA property the field state at onset follows the stationary distribution of the base chain. Three persistent types are studied (injection pressure above the permit limit, observable by surface transmitters or downhole gauge; loss of annulus pressure, surface transmitters only; monitoring-zone pressure change, downhole gauge only) and transient types with an Erlang-distributed signal duration D. An anomaly is recorded when a relevant sensor, the logger and the power supply are up while the signal is present; forwarded to the control room when telemetry is up and the anomaly is still being recorded, or when telemetry is restored while the buffer still holds the record; the operator becomes aware after an alarm-handling delay, or at the next data review if the alarm is missed; the regulator becomes aware at the earliest of the operator's report, the next review of directly accessible data, or an inspection (which reveals persistent anomalies regardless of instruments, and transient anomalies only if an on-site archive exists). A transient anomaly whose signal ends before it is recorded is missed.
+**Anomalies and awareness.** Anomalies arrive as a Poisson process, so by the PASTA property (Poisson arrivals see time averages) the field state at onset follows the stationary distribution of the base chain. Three persistent types are studied (injection pressure above the permit limit, observable by surface transmitters or downhole gauge; loss of annulus pressure, surface transmitters only; monitoring-zone pressure change, downhole gauge only) and transient types with an Erlang-distributed signal duration $D$. An anomaly is recorded when a relevant sensor, the logger and the power supply are up while the signal is present; forwarded to the control room when telemetry is up and the anomaly is still being recorded, or when telemetry is restored while the buffer still holds the record; the operator becomes aware after an alarm-handling delay, or at the next data review if the alarm is missed; the regulator becomes aware at the earliest of the operator's report, the next review of directly accessible data, or an inspection (which reveals persistent anomalies regardless of instruments, and transient anomalies only if an on-site archive exists). A transient anomaly whose signal ends before it is recorded is missed.
 
-**Exact solution.** The base generator is the Kronecker sum of block generators per environment state; the awareness chain augments it with the stage of the observation process, lumping the states in which the operator is aware. First-passage distributions F(t) = 1 − α exp(Tt) 1 are computed by uniformization [@moler2003nineteen; @bladt2017matrix]; means and absorption probabilities by sparse LU solves. Periodic schedules are represented by exponential timers with mean equal to half the period (the mean residual time to the next event of a schedule with random phase). Chain sizes in this run range up to {{ (e1_rows | length) }} evaluations with the largest architecture at roughly 10^4 states.
+**Exact solution.** The base generator is the Kronecker sum of block generators per environment state; the awareness chain augments it with the stage of the observation process, lumping the states in which the operator is aware. First-passage distributions $F(t) = 1 - \boldsymbol{\alpha}\exp(\mathbf{T}t)\mathbf{1}$ are computed by uniformization [@moler2003nineteen; @bladt2017matrix]; means and absorption probabilities by sparse LU solves. Periodic schedules are represented by exponential timers with mean equal to half the period (the mean residual time to the next event of a schedule with random phase). The largest architecture has roughly $10^4$ states.
 
 **Simulation.** A discrete-event simulator generates long trajectories of the environment and the blocks (general distributions, Weibull hazards available) and places anomalies on them; independent trajectories seeded with `SeedSequence.spawn` give batch-mean standard errors.
 
-**Shut-off reliability.** PFD_avg = λ_DU T/2 + p for 1oo1 and ((1−beta)λ_DU T)²/3 + betaλ_DU T/2 + (1−beta)p² + betap for 1oo2 [@rausand2014reliability], where T is the proof-test interval and p a per-demand failure probability.
+**Shut-off reliability.** The average probability of failure on demand is $\mathrm{PFD}_{\mathrm{avg}} = \lambda_{\mathrm{DU}} T/2 + p$ for a single channel (1oo1) and $\big((1-\beta)\lambda_{\mathrm{DU}} T\big)^2/3 + \beta\lambda_{\mathrm{DU}} T/2 + (1-\beta)p^2 + \beta p$ for a redundant pair (1oo2) [@rausand2014reliability], where $T$ is the proof-test interval, $\lambda_{\mathrm{DU}}$ the dangerous-undetected failure rate and $p$ a per-demand failure probability.
 
 **Sensitivity.** Saltelli sampling with Jansen estimators (SALib) [@saltelli2010variance; @jansen1999analysis; @herman2017salib; @iwanaga2022salib] over independent log-uniform or uniform inputs, grouped as design, operation, environment and component, with bootstrap intervals.
 
@@ -34,33 +36,35 @@ The question studied is: for defined monitoring architectures and operational as
 
 Table 1 lists the component parameters. Values with source rank 4 are industry-average failure rates from INL/EXT-21-65055, the 2020 update of NUREG/CR-6928 [@ma2021industry], transcribed with table and page numbers (double-entered and reconciled by a test). The transfer assumption is that field instrumentation is no more reliable than nuclear-grade equipment; the sensitivity analysis applies a hypothetical multiplier of 1–20 to the transferred rates. Everything marked hypothetical is a scenario assumption.
 
-**Table 1. Component parameters.**
+**Table 1. Component parameters.** Failure rate per hour; $\beta$: common-cause factor for redundant units; repair mean excludes the access wait; site visit: whether repair needs a visit; hypothetical: whether the value is a scenario assumption (source rank 9) rather than a transcribed value (rank 4).
 
-| Component | Failure rate (1/h) | beta | Repair mean excl. access (h) | Site visit | Source | Hypothetical |
+| Component | Failure rate (1/h) | $\beta$ | Repair mean excl. access (h) | Site visit | Source | Hypothetical |
 |-----------|--------|-----|--------|------|---------------|------|
 {% for r in table1 %}
-| {{ r.component }} | {{ "%.3g" | format(r.failure_rate_per_h | float) }} | {{ r.ccf_beta }} | {{ r.repair_mean_h_excluding_access }} | {{ r.needs_site_visit }} | {{ r.source_id }} (rank {{ r.source_rank }}) | {{ r.hypothetical }} |
+| {{ r.name }} | {{ (r.failure_rate_per_h | float) | sci }} | {{ r.ccf_beta }} | {{ r.repair_mean_h_excluding_access | float | round(0) | int }} | {{ r.needs_site_visit | yesno }} | {{ r.source_label }} | {{ r.hypothetical | yesno }} |
 {% endfor %}
 
-Transcribed NUREG/CR-6928 (2020 update) distributions used: {% for n in nureg %}{{ n.component_code }} {{ n.failure_mode }} mean {{ n.mean }} {{ n.unit }} (Table {{ n.report_table }}, p. {{ n.report_page }}){{ "; " if not loop.last }}{% endfor %}.
 
-Oversight parameters (all hypothetical except the annual inspection cadence, taken from the Program Description p. 21): alarm handling mean {{ ov.alarm_ack_mean }} h (Erlang-{{ ov.alarm_phases }}), missed-alarm probability {{ ov.p_missed_alarm }}, operator review period {{ ov.operator_review_period }} h, 24-hour report compliance {{ ov.report_compliance }} with mean report delay {{ ov.report_delay_mean }} h, semi-annual period {{ ov.semiannual_period }} h, baseline regulator access mode "{{ ov.access_mode }}" with submission period {{ ov.submission_period }} h and review delay {{ ov.submission_review_delay }} h, real-time review period {{ ov.regulator_review_period }} h, inspection period {{ ov.inspection_period }} h. Shut-off: λ_DU = {{ "%.2e" | format(sis.lambda_du) }}/h (hypothetical), per-demand p = {{ "%.3g" | format(sis.p_demand) }} (NUREG data), proof-test interval {{ sis.proof_test_interval }} h (permit template: at least every twelfth month), beta = {{ sis.ccf_beta }} (hypothetical).
+Transcribed NUREG/CR-6928 (2020 update) distributions used (component code, failure mode, mean, table and page of INL/EXT-21-65055): {% for n in nureg %}{{ n.component_code }} {{ n.failure_mode }} {{ (n.mean | float) | sci(3) }} {{ n.unit }} (Table {{ n.report_table }}, p. {{ n.report_page }}){{ "; " if not loop.last }}{% endfor %}.
 
-**Table 2. Architecture catalogue (hypothetical design variants).**
+Oversight parameters (all hypothetical except the annual inspection cadence, taken from the Program Description p. 21): alarm handling mean {{ ov.alarm_ack_mean }} h (Erlang-{{ ov.alarm_phases }}), missed-alarm probability {{ ov.p_missed_alarm }}, operator review period {{ ov.operator_review_period }} h, 24-hour report compliance {{ ov.report_compliance }} with mean report delay {{ ov.report_delay_mean }} h, semi-annual period {{ ov.semiannual_period | int }} h, baseline regulator access mode "{{ ov.access_mode }}" with submission period {{ ov.submission_period | int }} h and review delay {{ ov.submission_review_delay | int }} h, real-time review period {{ ov.regulator_review_period | int }} h, inspection period {{ ov.inspection_period | int }} h. Shut-off: $\lambda_{\mathrm{DU}}$ = {{ sis.lambda_du | sci(1) }} per hour (hypothetical), per-demand $p$ = {{ sis.p_demand | sci(3) }} (NUREG data), proof-test interval {{ sis.proof_test_interval | int }} h (permit template: at least every twelfth month), $\beta$ = {{ sis.ccf_beta }} (hypothetical).
 
-| ID | Downhole gauges | Surface transmitter sets | Telemetry paths | Buffer (h) | Power |
-|---|---|---|---|---|---|
+**Table 2. Architecture catalog (hypothetical design variants).**
+
+| ID | Description | Downhole gauges | Surface transmitter sets | Telemetry paths | Buffer (h) | Power |
+|---|------------------|---|---|---|---|---|
 {% for a in table2 %}
-| {{ a.architecture }} | {{ a.dpg_units }} | {{ a.spt_units }} | {{ a.telemetry_paths }} | {{ a.buffer_hours }} | {{ a.power }} |
+| {{ a.architecture }} | {{ arch_desc[a.architecture] }} | {{ a.dpg_units }} | {{ a.spt_units }} | {{ a.telemetry_paths }} | {{ a.buffer_hours | float | int }} | {{ a.power }} |
 {% endfor %}
 
-Access scenarios (all hypothetical): road (always accessible, 6 h access time); seasonal (open 240 d, closed 120 d, 12 h access); aircraft-dependent (flyable 3 d, grounded 2 d); extended closures (open 60 d, closed 30 d, 24 h access); and a grid of two-state scenarios with closure fraction 5–50 % and mean closure 1–90 d.
+
+Access scenarios (all hypothetical): road (always accessible, 6 h access time); seasonal (open 240 d, closed 120 d, 12 h access); aircraft-dependent (flyable 3 d, grounded 2 d); extended closures (open 60 d, closed 30 d, 24 h access); and a grid of two-state scenarios with closure fraction {{ (100 * e2_fracs[0]) | int }}–{{ (100 * e2_fracs[-1]) | int }}% and mean closure {{ e2_durs[0] | int }}–{{ e2_durs[-1] | int }} d.
 
 # 4. Verification
 
-**Numerical correctness.** Unit tests compare the stationary availability of each block with μ/(λ+μ), the uniformization routine with a dense matrix exponential, and the phase-type first-passage distribution of an Erlang chain with the Gamma distribution; property tests check that added redundancy or buffering never increases latency and that the distributions are monotone and bounded. The IEC formulas are checked against a simulation of hidden failures, proof tests and demands (Figure 6).
+**Numerical correctness.** Unit tests compare the stationary availability of each block with $\mu/(\lambda+\mu)$, the uniformization routine with a dense matrix exponential, and the phase-type first-passage distribution of an Erlang chain with the Gamma distribution; property tests check that added redundancy or buffering never increases latency and that the distributions are monotone and bounded. The IEC formulas are checked against a simulation of hidden failures, proof tests and demands (Section 5.5, Figure 6).
 
-**Model verification (Figure 2).** On configurations with exponential repairs and timers the simulator and the exact chain agree within Monte Carlo error: largest standardised difference on the time grid {{ "%.1f" | format(ver_max_z) }} standard errors, largest absolute difference {{ "%.3f" | format(ver_max_abs) }} ({{ ver_traj }} trajectories, {{ ver_n }} anomalies per case).
+**Model verification (Figure 2).** On configurations with exponential repairs and timers the simulator and the exact chain agree within Monte Carlo error: largest standardized difference on the time grid {{ "%.1f" | format(ver_max_z) }} standard errors, largest absolute difference {{ "%.3f" | format(ver_max_abs) }} ({{ ver_traj }} trajectories, {{ ver_n }} anomalies per case).
 
 | Case | P(op 24 h) exact | simulation ± SE | P(reg 30 d) exact | simulation ± SE | max abs z |
 |------------|------|---------|------|---------|-----|
@@ -68,91 +72,116 @@ Access scenarios (all hypothetical): road (always accessible, 6 h access time); 
 | {{ r.arch }}, {{ r.anomaly | short }} | {{ "%.4f" | format(r.exact_24) }} | {{ "%.4f" | format(r.des_24) }} ± {{ "%.4f" | format(r.se_24) }} | {{ "%.4f" | format(r.exact_r30) }} | {{ "%.4f" | format(r.des_r30) }} ± {{ "%.4f" | format(r.se_r30) }} | {{ "%.1f" | format(r.max_z) }} |
 {% endfor %}
 
-![Figure 2. Verification of the simulator against the exact Markov chain on configurations with exponential repairs and timers; lines exact, points simulation with two-standard-error bars.](fig2_verification.png)
 
-**Convergence.** Standard error of the simulated P(operator aware within 24 h) against the number of trajectories for the first verification case: {% for n, se in zip(ver_rows[0].conv.n_trajectories, ver_rows[0].conv.se_f_op) %}{{ n | int }} trajectories: {{ "%.4f" | format(se) }}{{ "; " if not loop.last }}{% endfor %}. The exact results carry no Monte Carlo error. The simulated probabilities of awareness within 30 days in E3 and E4 have standard errors of at most {{ "%.4f" | format(e3_max_se_p30) }} and {{ "%.4f" | format(e4_max_se_p30) }} (below 0.5 % of their values). The simulated missed-detection probabilities in E7 are rare-event estimates with relative standard errors of up to {{ "%.0f" | format(100 * e7_max_rel_se) }} % (absolute at most {{ "%.4f" | format(e7_max_abs_se) }}); they serve only as checks of the exact values, which are the quantities quoted.
+![Figure 2. Verification of the simulator against the exact Markov chain on configurations with exponential repairs and timers; lines exact, points simulation with two-standard-error bars. Hypothetical scenario parameters.](fig2_verification.png)
+
+**Convergence and the 2% standard.** Standard error of the simulated P(operator aware within 24 h) against the number of trajectories for the first verification case: {% for n, se in zip(ver_rows[0].conv.n_trajectories, ver_rows[0].conv.se_f_op) %}{{ n | int }} trajectories: {{ "%.4f" | format(se) }}{{ "; " if not loop.last }}{% endfor %}. The exact results carry no Monte Carlo error, and every headline number in the comment is an exact result. The simulated probabilities in the verification table have relative standard errors of at most {{ "%.2f" | format(100 * ver_max_rel_se) }}%; the simulated probabilities of awareness within 30 days in Sections 5.3 and 5.4 have standard errors of at most {{ "%.4f" | format(e3_max_se_p30) }} and {{ "%.4f" | format(e4_max_se_p30) }} (relative standard errors at most {{ "%.2f" | format(100 * e3_max_rel_se_p30) }}% and {{ "%.2f" | format(100 * e4_max_rel_se_p30) }}%), within the 2% standard. The simulated probabilities of failure on demand in Section 5.5 have relative standard errors of up to {{ "%.0f" | format(100 * e5_max_rel_se) }}% and the simulated missed-detection probabilities in Section 5.7 of up to {{ "%.0f" | format(100 * e7_max_rel_se) }}% (absolute at most {{ "%.4f" | format(e7_max_abs_se) }}); these rare-event estimates do not meet the 2% standard and serve only as checks of the exact values, which are the quantities quoted. The Section 5.7 simulation also uses fixed signal durations and lognormal repairs where the exact evaluator uses Erlang-2 durations and exponential repairs, so differences of a few standard errors are expected there (largest {{ "%.1f" | format(e7_max_z) }}).
 
 **Empirical validity** is not established (no public outage or reporting-timeliness records were available); the model is a verified model of stated assumptions.
 
 # 5. Results
 
-## E1. Architecture catalogue ({{ e1_scenario }} access scenario)
+## 5.1 E1: architecture catalog (hypothetical {{ e1_scenario }} access scenario)
 
-**Table 3. Headline metrics by architecture and anomaly type (exact).** P(op t): probability of operator awareness within t; P(reg t): regulator; q95: 95th-percentile latency; U: fraction of time the live data path is unavailable; missed: probability a transient anomaly is never recorded.
+**Table 3. Headline metrics by architecture and anomaly type (exact).** P(op within $t$): probability of operator awareness within $t$; P(reg within $t$): the same for the regulator; q95: 95th-percentile latency; unavail.: fraction of time the live data path is unavailable; missed: probability that a transient anomaly is never recorded (zero for persistent anomalies).
 
-| Arch. | Anomaly | P(op 1 h) | P(op 24 h) | P(op 7 d) | q95 op | P(reg 24 h) | P(reg 30 d) | q95 reg | U | missed |
-|-----|-----------|------|-------|-------|-------|------|-------|-------|------|------|
+| Arch. | Anomaly | P(op within 1 h) | P(op within 24 h) | P(op within 7 d) | q95 operator | P(reg within 24 h) | P(reg within 30 d) | q95 regulator | Unavail. | Missed |
+|----|---------|------|------|------|------|------|------|------|------|------|
 {% for r in e1_rows %}
 | {{ r.arch }} | {{ r.anomaly | short }} | {{ "%.3f" | format(r.p_op_1h) }} | {{ "%.4f" | format(r.p_op_24h) }} | {{ "%.4f" | format(r.p_op_7d) }} | {{ r.q95_op_h | h }} | {{ "%.3f" | format(r.p_reg_24h) }} | {{ "%.4f" | format(r.p_reg_30d) }} | {{ r.q95_reg_h | h }} | {{ "%.4f" | format(r.unobserved_fraction) }} | {{ "%.4f" | format(r.p_missed_detection) }} |
 {% endfor %}
 
-![Figure 3. Probability that the operator (left) and regulator (right) are not yet aware of a persistent annulus-pressure anomaly, architectures A1 to A8, seasonal-access scenario (hypothetical).](fig3_awareness_cdfs.png)
 
-## E2. Repair access
+Within the catalog, each single change relative to A1 (buffer, second telemetry path, second transmitter set, second gauge) leaves every awareness probability unchanged or higher. The hybrid power supply (A6, and A8 relative to A7) raises P(op within 1 h) and lowers the unavailable fraction but slightly lowers P(op within 24 h) and P(op within 7 d): its hypothetical failure rate is far lower than the hypothetical grid outage rate, but its failures need a site visit, so the few outages that occur are long when they fall in a closure, whereas grid outages restore themselves within hours. This is a consequence of the hypothetical parameters, not a general property of hybrid supplies.
 
-| Arch. | Scenario | P(op 24 h) | mean op | q95 op | P(reg 30 d) | U |
+![Figure 3. Probability that the operator (left) and regulator (right) are not yet aware of a persistent annulus-pressure anomaly, architectures A1 to A8, hypothetical seasonal-access scenario.](fig3_awareness_cdfs.png)
+
+\FloatBarrier
+
+## 5.2 E2: repair access
+
+| Arch. | Scenario (hypothetical) | P(op within 24 h) | Mean operator latency | q95 operator | P(reg within 30 d) | Unavailable |
 |-----|--------|------|------|------|------|------|
 {% for r in e2_scen %}
 | {{ r.arch }} | {{ r.scenario }} | {{ "%.4f" | format(r.p_op_24h) }} | {{ r.mean_op_h | h }} | {{ r.q95_op_h | h }} | {{ "%.4f" | format(r.p_reg_30d) }} | {{ "%.4f" | format(r.unobserved_fraction) }} |
 {% endfor %}
 
-Response surface for {{ e2_surface_arch }}: P(op 24 h) ranges from {{ e2_min_p24 | pct(2) }} to {{ e2_max_p24 | pct(2) }} and q95 from {{ e2_min_q95 | h }} to {{ e2_max_q95 | h }}; the worst grid point (closure fraction {{ e2_worst.f }}, mean closure {{ e2_worst.d }} d) has P(op 24 h) = {{ e2_worst.p_op_24h | pct(2) }}.
+
+Response surface for {{ e2_surface_arch }}: P(op within 24 h) ranges from {{ e2_min_p24 | pct(2) }} to {{ e2_max_p24 | pct(2) }} and q95 from {{ e2_min_q95 | h }} to {{ e2_max_q95 | h }}; the worst grid point (closure fraction {{ e2_worst.f }}, mean closure {{ e2_worst.d | int }} d) has P(op within 24 h) = {{ e2_worst.p_op_24h | pct(2) }}.
 
 ![Figure 4. Operator awareness within 24 h against the inaccessible fraction of time for several mean closure durations (left) and 95th-percentile operator latency by access scenario (right); hypothetical scenarios.](fig4_logistics.png)
 
-## E3. Regulator data access ({{ e3_arch }}, {{ e3_anomaly }})
+\FloatBarrier
 
-| Mode | Period (d) | Compl. | P(reg 24 h) | P(reg 30 d) | P(reg 6 mo) | mean reg | q95 exact | q95 sim. | ratio |
-|------|------|-----|------|------|------|------|------|------|-----|
+## 5.3 E3: regulator data access ({{ e3_arch }}, {{ e3_anomaly | short }} anomaly)
+
+Mode: how the regulator can see the continuously recorded data; period: review period of the portal or submission period; compliance: probability that the 24-hour report is made; q95 ratio: 95th-percentile latency divided by the report-only value at the same compliance.
+
+| Mode | Period (d) | Compliance | P(reg within 24 h) | P(reg within 30 d) | P(reg within 6 mo) | Mean regulator latency | q95 exact | q95 simulation | q95 ratio |
+|-----------|-----|---------|------|------|------|------|------|------|-----|
 {% for r in e3_rows %}
-| {{ r.mode }} | {{ r.period }} | {{ r.pc }} | {{ "%.3f" | format(r.p24) }} | {{ "%.4f" | format(r.p30) }} | {{ "%.4f" | format(r.p6) }} | {{ r.mean | h }} | {{ r.q95 | h }} | {{ r.des_q95 | h }} | {{ "%.2f" | format(r.ratio) if r.ratio is not none else "n/a" }} |
+| {{ r.mode_label }} | {{ r.period | int }} | {{ r.pc }} | {{ "%.3f" | format(r.p24) }} | {{ "%.4f" | format(r.p30) }} | {{ "%.4f" | format(r.p6) }} | {{ r.mean | h }} | {{ r.q95 | h }} | {{ r.des_q95 | h }} | {{ "%.2f" | format(r.ratio) if r.ratio is not none else "n/a" }} |
 {% endfor %}
+
 
 ![Figure 5. Regulator awareness by data-access protocol: 95th-percentile latency (bars exact, ticks simulation with deterministic schedules) and probability within 30 days against reporting compliance; hypothetical parameters.](fig5_data_access.png)
 
-## E4. Inspection frequency
+\FloatBarrier
 
-| Period (d) | Anomaly | Full chain P(reg 30 d) | sim. ± SE | No instruments: P(reg 30 d) | P(reg 6 mo) | mean reg | q95 reg |
+## 5.4 E4: inspection frequency
+
+Full chain: all awareness paths active; no instruments: inspection is the only path (the anomaly is not recorded by any instrument). The transient anomaly is not found by inspection because no on-site archive is assumed.
+
+| Period (d) | Anomaly | Full chain P(reg within 30 d) | Simulation ± SE | No instruments P(reg within 30 d) | P(reg within 6 mo) | Mean latency | q95 |
 |-----|--------|------|---------|------|------|------|------|
 {% for r in e4_rows %}
-| {{ r.period }} | {{ r.anomaly | short }} | {{ "%.4f" | format(r.full_p30) }} | {{ "%.4f" | format(r.des_p30) }} ± {{ "%.4f" | format(r.des_se_p30) }} | {{ "%.4f" | format(r.insp_p30) }} | {{ "%.4f" | format(r.insp_p6) }} | {{ r.insp_mean | h }} | {{ r.insp_q95 | h }} |
+| {{ r.period | int if r.period == (r.period | int) else r.period }} | {{ r.anomaly | short }} | {{ "%.4f" | format(r.full_p30) }} | {{ "%.4f" | format(r.des_p30) }} ± {{ "%.4f" | format(r.des_se_p30) }} | {{ "%.4f" | format(r.insp_p30) }} | {{ "%.4f" | format(r.insp_p6) }} | {{ r.insp_mean | h }} | {{ r.insp_q95 | h }} |
 {% endfor %}
 
-## E5. Automatic shut-off
 
-| Proof-test interval (months) | PFD 1oo1 | {% for b in e5_betas %}PFD 1oo2, beta = {{ b }} | {% endfor %}
-|---|---|{% for b in e5_betas %}---|{% endfor %}
-{% for c in e5_curves %}
-| {{ c.proof_test_months }} | {{ "%.2e" | format(c.pfd_1oo1) }} | {% for b in e5_betas %}{{ "%.2e" | format(c.pfd_1oo2[b]) }} | {% endfor %}
-{% endfor %}
+\FloatBarrier
 
-Simulation checks (beta = {{ e5_checks[0].beta }}): {% for c in e5_checks %}{{ c.channels }}oo{{ c.channels }} at {{ c.proof_test_months }} months: formula {{ "%.2e" | format(c.pfd_formula) }}, simulated {{ "%.2e" | format(c.pfd_simulated) }} ± {{ "%.1e" | format(c.se) }} ({{ c.failures }} failures in {{ c.demands }} demands){{ "; " if not loop.last }}{% endfor %}.
+## 5.5 E5: automatic shut-off
 
-![Figure 6. Average probability of failure on demand of the shut-off function against the proof-test interval for 1oo1 and 1oo2 with common cause; ticks: simulation check; hypothetical dangerous-undetected rate.](fig6_sis_pfd.png)
+{{ e5_table_md }}
 
-## E6. Grouped Sobol indices (N = {{ e6_n }}, {{ e6_evals }} exact evaluations)
+Simulation checks ($\beta$ = {{ e5_checks[0].beta }}; largest standardized difference {{ "%.1f" | format(e5_max_z) }} standard errors): {% for c in e5_checks %}1oo{{ c.channels }} at {{ c.proof_test_months | int }} months: formula {{ c.pfd_formula | sci(3) }}, simulated {{ c.pfd_simulated | sci(3) }} ± {{ c.se | sci }} ({{ c.failures }} failures in {{ c.demands }} demands){{ "; " if not loop.last }}{% endfor %}.
 
-**Table 4. Group indices with 95 % bootstrap half-widths.**
+![Figure 6. Average probability of failure on demand of the shut-off function against the proof-test interval for a single channel (1oo1) and a redundant pair (1oo2) with common cause; ticks: simulation check; hypothetical dangerous-undetected rate.](fig6_sis_pfd.png)
+
+\FloatBarrier
+
+## 5.6 E6: grouped Sobol indices (N = {{ e6_n }}, {{ e6_evals }} exact evaluations)
+
+Parameter groups: {% for g, names in e6_groups.items() %}{{ g }} = {{ names | join(", ") }}{{ "; " if not loop.last }}{% endfor %}.
+
+**Table 4. Group indices with 95% bootstrap half-widths.** S1: first-order index; ST: total index.
 
 | Output | Group | S1 | ± | ST | ± |
-|---|---|---|---|---|---|
+|------------|-------|----|----|----|----|
 {% for name, rows in e6_outputs.items() %}
 {% for r in rows %}
-| {{ name }} | {{ r.group }} | {{ "%.3f" | format(r.S1) }} | {{ "%.3f" | format(r.S1c) }} | {{ "%.3f" | format(r.ST) }} | {{ "%.3f" | format(r.STc) }} |
+| {{ e6_output_names.get(name, name) }} | {{ r.group }} | {{ "%.3f" | format(r.S1) }} | {{ "%.3f" | format(r.S1c) }} | {{ "%.3f" | format(r.ST) }} | {{ "%.3f" | format(r.STc) }} |
 {% endfor %}
 {% endfor %}
 
-![Figure 7. Grouped Sobol indices (first-order and total, 95 % bootstrap intervals) of four outputs; hypothetical parameter ranges.](fig7_sobol.png)
 
-## E7. Anomaly duration (sensors: {{ e7_sensors | join(", ") }})
+![Figure 7. Grouped Sobol indices (first-order and total, 95% bootstrap intervals) of four outputs; hypothetical parameter ranges.](fig7_sobol.png)
 
-| Arch. | Duration (h) | P(never recorded) | sim. ± SE | P(op 24 h) | P(reg 30 d) |
+\FloatBarrier
+
+## 5.7 E7: anomaly duration (anomalies observable by the {{ e7_sensor_names }})
+
+| Arch. | Duration (h) | P(never recorded) | Simulation ± SE | P(op within 24 h) | P(reg within 30 d) |
 |-----|------|------|--------|------|------|
 {% for r in e7_rows %}
 | {{ r.arch }} | {{ r.d if r.d is not none else "persistent" }} | {{ "%.4f" | format(r.p_missed_detection) }} | {% if r.des_missed is defined %}{{ "%.4f" | format(r.des_missed) }} ± {{ "%.4f" | format(r.des_se) }}{% else %}—{% endif %} | {{ "%.4f" | format(r.p_op_24h) }} | {{ "%.4f" | format(r.p_reg_30d) }} |
 {% endfor %}
 
-![Figure 8. Probability that a transient anomaly is never recorded (left) and operator awareness within 24 h (right) against signal duration, by architecture; ticks: simulation with general distributions.](fig8_duration.png)
+
+![Figure 8. Probability that a transient anomaly is never recorded (left) and operator awareness within 24 h (right) against signal duration, by architecture (A1, A2 and A3 coincide in the left panel); ticks: simulation with fixed signal durations and general distributions. Hypothetical scenario parameters.](fig8_duration.png)
+
+\FloatBarrier
 
 # 6. Limitations
 

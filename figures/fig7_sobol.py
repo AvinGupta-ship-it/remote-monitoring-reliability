@@ -5,7 +5,18 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 
-from common import HYPO, OKABE_ITO, config_from_argv, load, results_hash, save, setup
+from common import (
+    HYPO,
+    OKABE_ITO,
+    OUTPUT_SHORT,
+    TEXT_WIDTH_IN,
+    anomaly_label,
+    config_from_argv,
+    load,
+    results_hash,
+    save,
+    setup,
+)
 
 
 def main() -> None:
@@ -14,9 +25,9 @@ def main() -> None:
     e6 = load(cfg, "e6")
     outputs = list(e6["outputs"].keys())
     groups = e6["outputs"][outputs[0]]["group_names"]
-    fig, axes = plt.subplots(1, len(outputs), figsize=(7.4, 2.9), sharey=True)
+    fig, axes = plt.subplots(2, 2, figsize=(TEXT_WIDTH_IN, 5.0), sharey=True)
     x = np.arange(len(groups))
-    for ax, name in zip(axes, outputs, strict=True):
+    for ax, name in zip(axes.ravel(), outputs, strict=True):
         o = e6["outputs"][name]
         ax.bar(
             x - 0.2,
@@ -39,14 +50,17 @@ def main() -> None:
             label="total",
         )
         ax.set_xticks(x)
-        ax.set_xticklabels(groups, rotation=30, ha="right", fontsize=7)
-        ax.set_title(name.replace("_", " "), fontsize=8)
-        ax.set_ylim(0, 1.05)
-    axes[0].set_ylabel("Sobol index")
-    axes[0].legend(fontsize=7)
+        ax.set_xticklabels(groups, fontsize=8)
+        ax.set_title(OUTPUT_SHORT.get(name, name.replace("_", " ")), fontsize=9)
+        ax.set_ylim(0, 1.0)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Sobol index")
+    for ax in axes[1, :]:
+        ax.set_xlabel("parameter group")
+    axes[0, 0].legend(fontsize=8, loc="upper right")
     caption = (
         "Figure 7. Grouped Sobol sensitivity indices (E6) of four outputs for architecture "
-        f"{e6['base_architecture']} and anomaly type {e6['anomaly'].replace('_', ' ')}: first-order and total "
+        f"{e6['base_architecture']} and anomaly type {anomaly_label(e6['anomaly'])}: first-order and total "
         "indices by parameter group (design, operation, environment, component) with 95 % bootstrap intervals; "
         f"Saltelli sampling, N = {e6['n_samples']} ({e6['n_evaluations']} exact Markov evaluations). " + HYPO
     )

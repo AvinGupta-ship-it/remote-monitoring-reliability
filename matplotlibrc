@@ -1,11 +1,13 @@
 # Shared figure style (Section 2.1.6 of the project manual). Okabe-Ito categorical palette.
+# Serif text matching the document body; Computer Modern math for Greek symbols.
 figure.dpi : 150
 savefig.dpi : 300
 savefig.format : pdf
 pdf.fonttype : 42
 ps.fonttype : 42
-font.family : sans-serif
-font.sans-serif : DejaVu Sans, Arial, Helvetica
+font.family : serif
+font.serif : Latin Modern Roman, STIX Two Text, DejaVu Serif
+mathtext.fontset : cm
 font.size : 9
 axes.titlesize : 9.5
 axes.labelsize : 9

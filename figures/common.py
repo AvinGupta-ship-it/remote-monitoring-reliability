@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -11,6 +13,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -22,9 +25,62 @@ from remotemon.provenance import sha256_of_file, sha256_of_text, write_sidecar  
 OKABE_ITO = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9"]
 LINESTYLES = ["-", "--", "-.", ":"]
 HYPO = "Hypothetical scenario parameters; see Table 1."
+# Text width of the documents (letter paper, 1 in margins); figures are drawn at this width so
+# that the font sizes in matplotlibrc are the printed sizes.
+TEXT_WIDTH_IN = 6.5
+
+# Short, readable names for the architecture catalog, used in legends and tables.
+ARCH_SHORT = {
+    "A1": "A1 baseline",
+    "A2": "A2 + 72 h buffer",
+    "A3": "A3 + 2nd telemetry",
+    "A4": "A4 + 2nd transmitters",
+    "A5": "A5 + 2nd gauge",
+    "A6": "A6 hybrid power",
+    "A7": "A7 dual telemetry, transmitters, buffer",
+    "A8": "A8 all redundancy, hybrid power",
+}
+ANOMALY_SHORT = {
+    "injection_pressure": "injection pressure",
+    "annulus_pressure": "annulus pressure",
+    "monitoring_zone": "monitoring zone",
+    "transient_pressure_24h": "transient pressure, 24 h",
+}
+ACCESS_SHORT = {"realtime": "real-time portal", "periodic": "periodic submission", "none": "report only"}
+OUTPUT_SHORT = {
+    "p_op_24h": "P(operator aware within 24 h)",
+    "p_reg_30d": "P(regulator aware within 30 d)",
+    "mean_op_h": "mean operator latency",
+    "mean_reg_h": "mean regulator latency",
+}
+
+
+def arch_label(aid: str) -> str:
+    return ARCH_SHORT.get(aid, aid)
+
+
+def anomaly_label(name: str) -> str:
+    return ANOMALY_SHORT.get(name, name.replace("_", " "))
+
+
+def _register_latin_modern() -> None:
+    """Register the Latin Modern Roman OpenType fonts of the TeX installation, if present."""
+    if shutil.which("kpsewhich") is None:
+        return
+    try:
+        out = subprocess.run(
+            ["kpsewhich", "lmroman10-regular.otf"], capture_output=True, text=True, check=False, timeout=20
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return
+    if not out:
+        return
+    for f in Path(out).parent.glob("lmroman10-*.otf"):
+        font_manager.fontManager.addfont(str(f))
 
 
 def setup() -> None:
+    _register_latin_modern()
     plt.style.use(str(ROOT / "matplotlibrc"))
 
 
@@ -49,7 +105,7 @@ def save(fig: Any, cfg: RootConfig, stem: str, inputs: dict[str, str], caption: 
 
 
 def style_for(i: int) -> tuple[str, str]:
-    """Colour and line style for series index i (6 hues x 4 styles, fixed order)."""
+    """Color and line style for series index i (6 hues x 4 styles, fixed order)."""
     return OKABE_ITO[i % len(OKABE_ITO)], LINESTYLES[(i // len(OKABE_ITO)) % len(LINESTYLES)]
 
 

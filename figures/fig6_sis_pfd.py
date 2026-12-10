@@ -13,8 +13,10 @@ def main() -> None:
     e5 = load(cfg, "e5")
     curves = e5["curves"]
     months = [c["proof_test_months"] for c in curves]
-    fig, ax = plt.subplots(figsize=(4.6, 3.1))
-    ax.plot(months, [c["pfd_1oo1"] for c in curves], color=OKABE_ITO[0], marker="o", ms=3, label="1oo1")
+    fig, ax = plt.subplots(figsize=(5.2, 4.2))
+    ax.plot(
+        months, [c["pfd_1oo1"] for c in curves], color=OKABE_ITO[0], marker="o", ms=3, label="single channel (1oo1)"
+    )
     betas = list(curves[0]["pfd_1oo2"].keys())
     for bi, b in enumerate(betas):
         ax.plot(
@@ -24,7 +26,7 @@ def main() -> None:
             ls="--",
             marker="s",
             ms=3,
-            label=f"1oo2, beta = {float(b):g}",
+            label=f"redundant pair (1oo2), $\\beta$ = {float(b):g}",
         )
     for ch in e5["checks"]:
         ax.errorbar(
@@ -35,6 +37,7 @@ def main() -> None:
             ms=7,
             capsize=2,
             lw=0.8,
+            label="simulation check" if ch is e5["checks"][0] else None,
         )
     ax.set_xscale("log")
     ax.set_xticks(months)
@@ -42,7 +45,9 @@ def main() -> None:
     ax.set_yscale("log")
     ax.set_xlabel("proof-test interval (months)")
     ax.set_ylabel("average probability of failure on demand")
-    ax.legend(fontsize=7)
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=2, fontsize=8, bbox_to_anchor=(0.5, 0.0))
+    fig.get_layout_engine().set(rect=(0, 0.2, 1, 0.8))
     caption = (
         "Figure 6. Average probability of failure on demand of the automatic shut-off function against the "
         "proof-test interval (E5) for a single channel (1oo1) and a redundant channel pair (1oo2) with "

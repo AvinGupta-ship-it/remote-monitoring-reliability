@@ -2,13 +2,13 @@
 
 Stochastic reliability model of monitoring, telemetry, inspection and reporting chains at
 remote geologic CO2 injection (UIC Class VI) facilities: time-to-awareness distributions,
-unavailability and missed-reporting probabilities for a catalogue of monitoring
+unavailability and missed-reporting probabilities for a catalog of monitoring
 architectures, repair-access scenarios and oversight arrangements, with a grouped
 variance-based sensitivity analysis. The repository also builds a public comment on the
 EPA proposed rule "Alaska Underground Injection Control (UIC) Program; Class VI Primacy"
 (91 FR 68091, docket EPA-HQ-OW-2026-4588) and its technical attachment.
 
-All scenario parameters not taken from a cited source are hypothetical and labelled as
+All scenario parameters not taken from a cited source are hypothetical and labeled as
 such in the configuration files, tables, figure captions and text. No claim is made
 about any real facility.
 

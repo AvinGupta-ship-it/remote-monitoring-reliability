@@ -1,4 +1,4 @@
-"""E1: architecture catalogue A1-A8 and CTMC-DES verification."""
+"""E1: architecture catalog A1-A8 and CTMC-DES verification."""
 
 from __future__ import annotations
 

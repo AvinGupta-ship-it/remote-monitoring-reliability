@@ -37,7 +37,7 @@ def parse_bib(text: str) -> list[dict[str, str]]:
     return entries
 
 
-def normalise(s: str) -> str:
+def normalize(s: str) -> str:
     s = unicodedata.normalize("NFKD", s)
     s = "".join(ch for ch in s if not unicodedata.combining(ch))
     s = re.sub(r"\\[a-zA-Z]+", "", s)
@@ -74,14 +74,14 @@ def check_entry(e: dict[str, str], offline: bool) -> list[str]:
         m = crossref(e["doi"])
     except (URLError, OSError, KeyError, ValueError) as exc:
         return [f"{e['key']}: DOI {e['doi']} could not be resolved ({exc})"]
-    cr_title = normalise((m.get("title") or [""])[0])
-    bib_title = normalise(e["title"])
+    cr_title = normalize((m.get("title") or [""])[0])
+    bib_title = normalize(e["title"])
     if not cr_title or not (bib_title[:40] in cr_title or cr_title[:40] in bib_title):
         problems.append(f"{e['key']}: title mismatch\n  bib: {e['title']}\n  crossref: {(m.get('title') or [''])[0]}")
     authors = m.get("author") or []
     if authors and "author" in e:
-        fam = normalise(authors[0].get("family", ""))
-        bib_first = normalise(e["author"].split(" and ")[0].split(",")[0])
+        fam = normalize(authors[0].get("family", ""))
+        bib_first = normalize(e["author"].split(" and ")[0].split(",")[0])
         if fam and fam.split()[-1] not in bib_first:
             problems.append(f"{e['key']}: first author mismatch (bib {bib_first!r}, crossref {fam!r})")
     issued = m.get("issued", {}).get("date-parts", [[None]])[0][0]

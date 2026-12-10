@@ -1,4 +1,4 @@
-# Architecture catalogue A1-A8 (Section 1.E, E1). All are hypothetical design variants.
+# Architecture catalog A1-A8 (Section 1.E, E1). All are hypothetical design variants.
 architectures:
   A1:
     label: "A1 baseline: single gauge set, single telemetry, no buffer, grid power"

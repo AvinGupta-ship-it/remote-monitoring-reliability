@@ -638,6 +638,16 @@
   "A7": "A7: dual telemetry + 72 h buffer + redundant transmitters",
   "A8": "A8: A7 + dual gauges + hybrid power + 168 h buffer"
  },
+ "arch_desc": {
+  "A1": "single gauge set, single telemetry, no buffer, grid power",
+  "A2": "A1 + 72 h store-and-forward buffer",
+  "A3": "A1 + second independent telemetry path",
+  "A4": "A1 + redundant surface transmitters",
+  "A5": "A1 + dual downhole gauges",
+  "A6": "A1 + redundant hybrid power",
+  "A7": "dual telemetry + 72 h buffer + redundant transmitters",
+  "A8": "A7 + dual gauges + hybrid power + 168 h buffer"
+ },
  "anomaly_labels": {
   "injection_pressure": "Injection pressure exceeding the permit limit (persistent)",
   "annulus_pressure": "Loss of annulus pressure (persistent)",
@@ -678,6 +688,8 @@
  },
  "best_single": "A7",
  "best_single_gain": 0.008601958394092613,
+ "min_p_op_24h": 0.9728121591728907,
+ "max_p_op_24h": 0.9816953197754237,
  "mz_first": {
   "p_op_1h": 0.5067991024131796,
   "p_op_24h": 0.8999471845095095,
@@ -947,6 +959,7 @@
    }
   }
  ],
+ "ver_max_rel_se": 0.0029157368306927723,
  "e2_anomaly": "annulus_pressure",
  "e2_scen": [
   {
@@ -1757,6 +1770,18 @@
  "e2_max_p24": 0.9916330927417812,
  "e2_min_q95": 3.899572822381573,
  "e2_max_q95": 9.211148003065562,
+ "e2_fracs": [
+  0.05,
+  0.15,
+  0.3,
+  0.5
+ ],
+ "e2_durs": [
+  1.0,
+  7.0,
+  30.0,
+  90.0
+ ],
  "e2_worst": {
   "f": 0.5,
   "d": 90.0,
@@ -1791,6 +1816,7 @@
  "e3_rows": [
   {
    "mode": "realtime",
+   "mode_label": "real-time portal",
    "period": 1.0,
    "pc": 0.8,
    "q95": 26.281178734844843,
@@ -1805,6 +1831,7 @@
   },
   {
    "mode": "realtime",
+   "mode_label": "real-time portal",
    "period": 1.0,
    "pc": 0.95,
    "q95": 22.282088429282787,
@@ -1819,6 +1846,7 @@
   },
   {
    "mode": "realtime",
+   "mode_label": "real-time portal",
    "period": 1.0,
    "pc": 1.0,
    "q95": 21.08335668906392,
@@ -1833,6 +1861,7 @@
   },
   {
    "mode": "realtime",
+   "mode_label": "real-time portal",
    "period": 7.0,
    "pc": 0.8,
    "q95": 143.95387470103884,
@@ -1847,6 +1876,7 @@
   },
   {
    "mode": "realtime",
+   "mode_label": "real-time portal",
    "period": 7.0,
    "pc": 0.95,
    "q95": 47.801935287195,
@@ -1861,6 +1891,7 @@
   },
   {
    "mode": "realtime",
+   "mode_label": "real-time portal",
    "period": 7.0,
    "pc": 1.0,
    "q95": 32.2590387904263,
@@ -1875,6 +1906,7 @@
   },
   {
    "mode": "realtime",
+   "mode_label": "real-time portal",
    "period": 30.0,
    "pc": 0.8,
    "q95": 496.55329452578496,
@@ -1889,6 +1921,7 @@
   },
   {
    "mode": "realtime",
+   "mode_label": "real-time portal",
    "period": 30.0,
    "pc": 0.95,
    "q95": 124.35854299167319,
@@ -1903,6 +1936,7 @@
   },
   {
    "mode": "realtime",
+   "mode_label": "real-time portal",
    "period": 30.0,
    "pc": 1.0,
    "q95": 34.644263266217486,
@@ -1917,6 +1951,7 @@
   },
   {
    "mode": "periodic",
+   "mode_label": "periodic submission",
    "period": 1.0,
    "pc": 0.8,
    "q95": 278.38746801609716,
@@ -1931,6 +1966,7 @@
   },
   {
    "mode": "periodic",
+   "mode_label": "periodic submission",
    "period": 1.0,
    "pc": 0.95,
    "q95": 79.60668767098556,
@@ -1945,6 +1981,7 @@
   },
   {
    "mode": "periodic",
+   "mode_label": "periodic submission",
    "period": 1.0,
    "pc": 1.0,
    "q95": 34.318235431356115,
@@ -1959,6 +1996,7 @@
   },
   {
    "mode": "periodic",
+   "mode_label": "periodic submission",
    "period": 7.0,
    "pc": 0.8,
    "q95": 359.46274837226014,
@@ -1973,6 +2011,7 @@
   },
   {
    "mode": "periodic",
+   "mode_label": "periodic submission",
    "period": 7.0,
    "pc": 0.95,
    "q95": 129.4000549945027,
@@ -1987,6 +2026,7 @@
   },
   {
    "mode": "periodic",
+   "mode_label": "periodic submission",
    "period": 7.0,
    "pc": 1.0,
    "q95": 35.1310958905479,
@@ -2001,6 +2041,7 @@
   },
   {
    "mode": "periodic",
+   "mode_label": "periodic submission",
    "period": 30.0,
    "pc": 0.8,
    "q95": 651.6293241433907,
@@ -2015,6 +2056,7 @@
   },
   {
    "mode": "periodic",
+   "mode_label": "periodic submission",
    "period": 30.0,
    "pc": 0.95,
    "q95": 220.9561627008987,
@@ -2029,6 +2071,7 @@
   },
   {
    "mode": "periodic",
+   "mode_label": "periodic submission",
    "period": 30.0,
    "pc": 1.0,
    "q95": 35.338036481702495,
@@ -2043,6 +2086,7 @@
   },
   {
    "mode": "none",
+   "mode_label": "report only",
    "period": 1.0,
    "pc": 0.8,
    "q95": 2191.670425215355,
@@ -2057,6 +2101,7 @@
   },
   {
    "mode": "none",
+   "mode_label": "report only",
    "period": 1.0,
    "pc": 0.95,
    "q95": 483.64132256183217,
@@ -2071,6 +2116,7 @@
   },
   {
    "mode": "none",
+   "mode_label": "report only",
    "period": 1.0,
    "pc": 1.0,
    "q95": 35.408957780874125,
@@ -2085,6 +2131,7 @@
   },
   {
    "mode": "none",
+   "mode_label": "report only",
    "period": 7.0,
    "pc": 0.8,
    "q95": 2191.670425215355,
@@ -2099,6 +2146,7 @@
   },
   {
    "mode": "none",
+   "mode_label": "report only",
    "period": 7.0,
    "pc": 0.95,
    "q95": 483.64132256183217,
@@ -2113,6 +2161,7 @@
   },
   {
    "mode": "none",
+   "mode_label": "report only",
    "period": 7.0,
    "pc": 1.0,
    "q95": 35.408957780874125,
@@ -2127,6 +2176,7 @@
   },
   {
    "mode": "none",
+   "mode_label": "report only",
    "period": 30.0,
    "pc": 0.8,
    "q95": 2191.670425215355,
@@ -2141,6 +2191,7 @@
   },
   {
    "mode": "none",
+   "mode_label": "report only",
    "period": 30.0,
    "pc": 0.95,
    "q95": 483.64132256183217,
@@ -2155,6 +2206,7 @@
   },
   {
    "mode": "none",
+   "mode_label": "report only",
    "period": 30.0,
    "pc": 1.0,
    "q95": 35.408957780874125,
@@ -2176,6 +2228,7 @@
  ],
  "e3_none": {
   "mode": "none",
+  "mode_label": "report only",
   "period": 1.0,
   "pc": 0.95,
   "q95": 483.64132256183217,
@@ -2190,6 +2243,7 @@
  },
  "e3_rt_short": {
   "mode": "realtime",
+  "mode_label": "real-time portal",
   "period": 1.0,
   "pc": 0.95,
   "q95": 22.282088429282787,
@@ -2204,6 +2258,7 @@
  },
  "e3_rt_long": {
   "mode": "realtime",
+  "mode_label": "real-time portal",
   "period": 30.0,
   "pc": 0.95,
   "q95": 124.35854299167319,
@@ -2220,6 +2275,7 @@
  "e3_ratio_rt_long": 0.25712968927665253,
  "e3_periodic_long": {
   "mode": "periodic",
+  "mode_label": "periodic submission",
   "period": 30.0,
   "pc": 0.95,
   "q95": 220.9561627008987,
@@ -2235,6 +2291,7 @@
  "e3_ratio_periodic_long": 0.4568595618143238,
  "e3_none_lowpc": {
   "mode": "none",
+  "mode_label": "report only",
   "period": 1.0,
   "pc": 0.8,
   "q95": 2191.670425215355,
@@ -2249,6 +2306,7 @@
  },
  "e3_none_highpc": {
   "mode": "none",
+  "mode_label": "report only",
   "period": 1.0,
   "pc": 1.0,
   "q95": 35.408957780874125,
@@ -2263,6 +2321,7 @@
  },
  "e3_rt_lowpc": {
   "mode": "realtime",
+  "mode_label": "real-time portal",
   "period": 1.0,
   "pc": 0.8,
   "q95": 26.281178734844843,
@@ -2274,6 +2333,21 @@
   "des_p30": 0.9879374999999998,
   "des_se_p30": 0.0019403927949562057,
   "ratio": 0.01199139178613611
+ },
+ "e3_rt_highpc": {
+  "mode": "realtime",
+  "mode_label": "real-time portal",
+  "period": 1.0,
+  "pc": 1.0,
+  "q95": 21.08335668906392,
+  "mean": 40.832029630974105,
+  "p24": 0.963458748372903,
+  "p30": 0.9872342975136805,
+  "p6": 0.9984288362189342,
+  "des_q95": 20.198719528605576,
+  "des_p30": 0.9881874999999998,
+  "des_se_p30": 0.0017077958034877171,
+  "ratio": 0.009619766022526975
  },
  "e4_rows": [
   {
@@ -2415,6 +2489,35 @@
   730.0
  ],
  "e4_anomaly": "annulus_pressure",
+ "e4_full_p30_max": 0.9967889023496268,
+ "e4_full_p30_min": 0.9781451897682012,
+ "e4_range_pp": 1.8643712581425609,
+ "e4_annual": {
+  "period": 365.0,
+  "anomaly": "annulus_pressure",
+  "full_p30": 0.9798696371573106,
+  "full_q95": 220.9561627008987,
+  "full_mean": 66.80302967421251,
+  "insp_p30": 0.15158346057962943,
+  "insp_q95": 11823.907844829655,
+  "insp_mean": 4379.999999999989,
+  "insp_p6": 0.6321205588283014,
+  "des_p30": 0.9804999999999999,
+  "des_se_p30": 0.001971755692985447
+ },
+ "e4_shortest": {
+  "period": 30.0,
+  "anomaly": "annulus_pressure",
+  "full_p30": 0.9967889023496268,
+  "full_q95": 87.96614702990169,
+  "full_mean": 29.23724282034334,
+  "insp_p30": 0.8646647167632882,
+  "insp_q95": 1079.1465852438453,
+  "insp_mean": 360.00000000000006,
+  "insp_p6": 0.9999947990367329,
+  "des_p30": 1.0,
+  "des_se_p30": 0.0
+ },
  "e5_lambda_du": 1e-06,
  "e5_p_demand": 0.000349,
  "e5_curves": [
@@ -2624,6 +2727,9 @@
   "0.1",
   "0.2"
  ],
+ "e5_table_md": "| Proof-test interval (months) | PFD 1oo1 | PFD 1oo2, $\\beta$ = 0.02 | PFD 1oo2, $\\beta$ = 0.05 | PFD 1oo2, $\\beta$ = 0.1 | PFD 1oo2, $\\beta$ = 0.2 |\n|---|---|---|---|---|---|\n| 1 | 7.14 \u00d7 10^\u22124^ | 1.46 \u00d7 10^\u22125^ | 3.60 \u00d7 10^\u22125^ | 7.17 \u00d7 10^\u22125^ | 1.43 \u00d7 10^\u22124^ |\n| 3 | 1.44 \u00d7 10^\u22123^ | 3.05 \u00d7 10^\u22125^ | 7.38 \u00d7 10^\u22125^ | 1.46 \u00d7 10^\u22124^ | 2.90 \u00d7 10^\u22124^ |\n| 6 | 2.54 \u00d7 10^\u22123^ | 5.70 \u00d7 10^\u22125^ | 1.33 \u00d7 10^\u22124^ | 2.59 \u00d7 10^\u22124^ | 5.12 \u00d7 10^\u22124^ |\n| 12 | 4.73 \u00d7 10^\u22123^ | 1.19 \u00d7 10^\u22124^ | 2.60 \u00d7 10^\u22124^ | 4.94 \u00d7 10^\u22124^ | 9.62 \u00d7 10^\u22124^ |\n| 24 | 9.11 \u00d7 10^\u22123^ | 2.81 \u00d7 10^\u22124^ | 5.48 \u00d7 10^\u22124^ | 9.94 \u00d7 10^\u22124^ | 1.89 \u00d7 10^\u22123^ |\n| 36 | 1.35 \u00d7 10^\u22122^ | 4.91 \u00d7 10^\u22124^ | 8.82 \u00d7 10^\u22124^ | 1.54 \u00d7 10^\u22123^ | 2.85 \u00d7 10^\u22123^ |",
+ "e5_max_z": 2.5709195981610726,
+ "e5_max_rel_se": 0.23787903298170468,
  "e6_n": 4096,
  "e6_evals": 24576,
  "e6_outputs": {
@@ -2777,6 +2883,37 @@
    "ST": 0.6913609319351819,
    "STc": 0.03942760053979555
   }
+ },
+ "e6_output_names": {
+  "p_op_24h": "P(operator aware within 24 h)",
+  "p_reg_30d": "P(regulator aware within 30 d)",
+  "mean_op_h": "mean operator latency",
+  "mean_reg_h": "mean regulator latency"
+ },
+ "e6_groups": {
+  "component": [
+   "transferred failure-rate multiplier",
+   "logger failure rate",
+   "telemetry equipment failure rate"
+  ],
+  "environment": [
+   "telemetry outage duration",
+   "grid restoration time",
+   "mobilization time",
+   "closure fraction"
+  ],
+  "design": [
+   "buffer size",
+   "telemetry paths",
+   "transmitter redundancy",
+   "common-cause factor"
+  ],
+  "operation": [
+   "operator review period",
+   "regulator review or submission period",
+   "inspection period",
+   "report compliance"
+  ]
  },
  "e7_rows": [
   {
@@ -3604,6 +3741,7 @@
  "e7_sensors": [
   "spt"
  ],
+ "e7_sensor_names": "surface transmitters",
  "e7_a2_short": {
   "arch": "A2",
   "d": 0.5,
@@ -3625,8 +3763,11 @@
  },
  "e7_max_rel_se": 0.2224673709750171,
  "e7_max_abs_se": 0.002499919870510725,
+ "e7_max_z": 4.112231859612307,
  "e3_max_se_p30": 0.0036890207642026026,
  "e4_max_se_p30": 0.003553491759649576,
+ "e3_max_rel_se_p30": 0.004440256693541085,
+ "e4_max_rel_se_p30": 0.003678324911327762,
  "e7_archs": [
   "A1",
   "A2",
@@ -3646,7 +3787,9 @@
    "hypothetical": "True",
    "range_low": "1.14e-05",
    "range_high": "0.000114",
-   "citation": "Hypothetical; permanent downhole gauge lifetimes have been analysed with survival models (Frota and Destro 2006, doi:10.2118/102700-MS), but no numerical value is taken from that paper."
+   "citation": "Hypothetical; permanent downhole gauge lifetimes have been analyzed with survival models (Frota and Destro 2006, doi:10.2118/102700-MS), but no numerical value is taken from that paper.",
+   "name": "Downhole gauge",
+   "source_label": "hypothetical"
   },
   {
    "component": "surface_transmitter",
@@ -3660,7 +3803,9 @@
    "hypothetical": "False",
    "range_low": "3.23e-09",
    "range_high": "3.16e-06",
-   "citation": "Ma, Wierman and Kvarfordt (2021), INL/EXT-21-65055, Table 131, p. A-85: sensor/transmitter pressure, fail to operate, mean 8.22E-07/h (5%-95%: 3.23E-09 to 3.16E-06)."
+   "citation": "Ma, Wierman and Kvarfordt (2021), INL/EXT-21-65055, Table 131, p. A-85: sensor/transmitter pressure, fail to operate, mean 8.22E-07/h (5%-95%: 3.23E-09 to 3.16E-06).",
+   "name": "Surface transmitter set",
+   "source_label": "INL/EXT-21-65055 (NUREG/CR-6928, 2020 update)"
   },
   {
    "component": "data_logger",
@@ -3674,7 +3819,9 @@
    "hypothetical": "True",
    "range_low": "1e-06",
    "range_high": "0.0001",
-   "citation": "Hypothetical."
+   "citation": "Hypothetical.",
+   "name": "Data logger",
+   "source_label": "hypothetical"
   },
   {
    "component": "grid_power",
@@ -3688,7 +3835,9 @@
    "hypothetical": "True",
    "range_low": "0.0001",
    "range_high": "0.005",
-   "citation": "Hypothetical."
+   "citation": "Hypothetical.",
+   "name": "Grid power supply",
+   "source_label": "hypothetical"
   },
   {
    "component": "hybrid_power_unit",
@@ -3702,7 +3851,9 @@
    "hypothetical": "False",
    "range_low": "2.9e-07",
    "range_high": "1.7e-05",
-   "citation": "Ma, Wierman and Kvarfordt (2021), INL/EXT-21-65055: battery charger FTOP 1.76E-06/h (Table 86, p. A-62), inverter FTOP 3.49E-06/h (Table 98, p. A-69), battery FTOP 4.05E-07/h (Table 89, p. A-63); range from the 5%-95% values."
+   "citation": "Ma, Wierman and Kvarfordt (2021), INL/EXT-21-65055: battery charger FTOP 1.76E-06/h (Table 86, p. A-62), inverter FTOP 3.49E-06/h (Table 98, p. A-69), battery FTOP 4.05E-07/h (Table 89, p. A-63); range from the 5%-95% values.",
+   "name": "Hybrid power unit (one train)",
+   "source_label": "INL/EXT-21-65055 (NUREG/CR-6928, 2020 update)"
   },
   {
    "component": "telemetry_path",
@@ -3716,7 +3867,9 @@
    "hypothetical": "True",
    "range_low": "1e-06",
    "range_high": "0.0001",
-   "citation": "Hypothetical; no primary telemetry availability source was verified. Carrier outage rate 0.00139/h, mean 4 h (hypothetical)."
+   "citation": "Hypothetical; no primary telemetry availability source was verified. Carrier outage rate 0.00139/h, mean 4 h (hypothetical).",
+   "name": "Telemetry path",
+   "source_label": "hypothetical"
   }
  ],
  "table2": [
@@ -4119,7 +4272,7 @@
    "source_id": "inl_ext_21_65055"
   }
  ],
- "git_commit": "802a4657fa89f3ce64c03db504f3bb3d117f3992",
+ "git_commit": "f626dfeae3f4f02715633e150e19bbae5076a09a",
  "ov": {
   "alarm_ack_mean": 1.0,
   "alarm_phases": 2,

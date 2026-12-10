@@ -1,4 +1,4 @@
-"""Configuration schema and hypothetical labelling."""
+"""Configuration schema and hypothetical labeling."""
 
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ def test_paper_and_quick_configs_load(cfg) -> None:  # type: ignore[no-untyped-d
         assert sc.hypothetical
 
 
-def test_hypothetical_scenarios_must_be_labelled(cfg) -> None:  # type: ignore[no-untyped-def]
+def test_hypothetical_scenarios_must_be_labeled(cfg) -> None:  # type: ignore[no-untyped-def]
     bad = cfg.model_dump()
-    bad["access_scenarios"]["unlabelled"] = AccessScenarioSpec(
+    bad["access_scenarios"]["unlabeled"] = AccessScenarioSpec(
         label="x", states=[AccessStateSpec(name="open", mean_sojourn=1.0, access_time=1.0)]
     ).model_dump()
     with pytest.raises(ValidationError):

@@ -44,7 +44,7 @@ def find_root(config_path: Path) -> Path:
 
 
 def write_tables(ctx: Context) -> None:
-    """Derive the CSV tables (component parameters, architecture catalogue, headline metrics)."""
+    """Derive the CSV tables (component parameters, architecture catalog, headline metrics)."""
     cfg = ctx.cfg
     tdir = ctx.out_dir / "tables"
     comps = cfg.components
@@ -99,7 +99,7 @@ def write_tables(ctx: Context) -> None:
     )
     _write_csv(tdir / "table1_component_parameters.csv", rows)
     arch_rows = [{"architecture": aid, **a.model_dump()} for aid, a in cfg.architectures.items()]
-    _write_csv(tdir / "table2_architecture_catalogue.csv", arch_rows)
+    _write_csv(tdir / "table2_architecture_catalog.csv", arch_rows)
     e1_path = ctx.out_dir / "experiments" / "e1.json"
     if e1_path.exists():
         e1 = json.loads(e1_path.read_text())

@@ -26,7 +26,7 @@ class SourceRank(int, Enum):
     AGENCY_DATASET = 2
     PEER_REVIEWED = 3
     LABORATORY_REPORT = 4
-    GREY = 5
+    GRAY = 5
     HYPOTHETICAL = 9
 
 

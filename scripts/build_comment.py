@@ -13,6 +13,8 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
+import re
 import shutil
 import subprocess
 import sys
@@ -34,6 +36,48 @@ AUTHOR = {
     "email": "iamavingupta@gmail.com",
     "funding": "This work received no funding.",
     "competing": "The author declares no competing interests.",
+}
+
+# Readable names for identifiers that appear in result files and configuration.
+COMPONENT_NAMES = {
+    "downhole_gauge": "Downhole gauge",
+    "surface_transmitter": "Surface transmitter set",
+    "data_logger": "Data logger",
+    "grid_power": "Grid power supply",
+    "hybrid_power_unit": "Hybrid power unit (one train)",
+    "telemetry_path": "Telemetry path",
+}
+SOURCE_NAMES = {"inl_ext_21_65055": "INL/EXT-21-65055 (NUREG/CR-6928, 2020 update)"}
+ANOMALY_NAMES = {
+    "injection_pressure": "injection pressure",
+    "annulus_pressure": "annulus pressure",
+    "monitoring_zone": "monitoring zone",
+    "transient_pressure_24h": "transient pressure, 24 h",
+}
+ACCESS_NAMES = {"realtime": "real-time portal", "periodic": "periodic submission", "none": "report only"}
+OUTPUT_NAMES = {
+    "p_op_24h": "P(operator aware within 24 h)",
+    "p_reg_30d": "P(regulator aware within 30 d)",
+    "mean_op_h": "mean operator latency",
+    "mean_reg_h": "mean regulator latency",
+}
+SENSOR_NAMES = {"spt": "surface transmitters", "dpg": "downhole gauge"}
+PARAM_NAMES = {
+    "field_rate_multiplier": "transferred failure-rate multiplier",
+    "logger_failure_rate": "logger failure rate",
+    "telemetry_equipment_rate": "telemetry equipment failure rate",
+    "telemetry_outage_mean_h": "telemetry outage duration",
+    "grid_restore_h": "grid restoration time",
+    "visit_mobilize_h": "mobilization time",
+    "closure_fraction": "closure fraction",
+    "buffer_h": "buffer size",
+    "telemetry_paths": "telemetry paths",
+    "spt_units": "transmitter redundancy",
+    "ccf_beta": "common-cause factor",
+    "operator_review_h": "operator review period",
+    "regulator_review_h": "regulator review or submission period",
+    "inspection_h": "inspection period",
+    "report_compliance": "report compliance",
 }
 
 
@@ -64,20 +108,43 @@ def fmt_h(h: float | None) -> str:
     return f"{h / 24 / 30.4375:.1f} months"
 
 
-SHORT = {
-    "injection_pressure": "injection pressure",
-    "annulus_pressure": "annulus pressure",
-    "monitoring_zone": "monitoring zone",
-    "transient_pressure_24h": "transient 24 h",
-}
-
-
 def short_label(name: str) -> str:
-    return SHORT.get(name, name.replace("_", " "))
+    return ANOMALY_NAMES.get(name, name.replace("_", " "))
 
 
 def pct(x: float | None, digits: int = 1) -> str:
-    return "n/a" if x is None else f"{100 * x:.{digits}f} %"
+    return "n/a" if x is None else f"{100 * x:.{digits}f}%"
+
+
+def sci(x: float | None, digits: int = 2) -> str:
+    """Scientific notation in Markdown, e.g. 4.7 × 10^−3^ (pandoc superscript)."""
+    if x is None or not math.isfinite(x) or x == 0:
+        return "0" if x == 0 else "n/a"
+    exp = int(math.floor(math.log10(abs(x))))
+    mant = x / 10**exp
+    if round(mant, digits - 1) >= 10:
+        mant /= 10
+        exp += 1
+    e = str(exp).replace("-", "−")
+    return f"{mant:.{digits - 1}f} × 10^{e}^"
+
+
+def days(p: float) -> str:
+    """'every day' / 'every 7 days' style period text."""
+    p = float(p)
+    if p == 1:
+        return "day"
+    return f"{p:g} days"
+
+
+def yesno(v: Any) -> str:
+    s = str(v).strip().lower()
+    return "yes" if s in {"true", "1", "yes"} else "no"
+
+
+def arch_desc(label: str) -> str:
+    """Strip the 'A7: ' / 'A1 baseline: ' prefix from an architecture label."""
+    return re.sub(r"^A\d+( baseline)?:\s*", "", label)
 
 
 def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
@@ -94,6 +161,7 @@ def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
     v["archs"] = archs
     v["anomalies"] = anomalies
     v["arch_labels"] = {a: cfg.architectures[a].label for a in archs}
+    v["arch_desc"] = {a: arch_desc(cfg.architectures[a].label) for a in archs}
     v["anomaly_labels"] = {a: cfg.anomalies[a].label for a in anomalies}
     key_an = "annulus_pressure" if "annulus_pressure" in anomalies else anomalies[0]
     v["key_anomaly"] = key_an
@@ -111,11 +179,13 @@ def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
         v[f"{tag}_q95_reg_h"] = m["q95_reg_h"]
         v[f"{tag}_unobs"] = m["unobserved_fraction"]
         v[f"{tag}_missed24"] = m["p_missed_24h_operator"]
-    # best single-change architecture for the key anomaly (largest gain in P(op 24h))
+    # best catalogue entry for the key anomaly (largest gain in P(op 24h) over the baseline)
     gains = {a: by[(a, key_an)]["p_op_24h"] - by[(first, key_an)]["p_op_24h"] for a in archs[1:]}
     v["gains"] = gains
     v["best_single"] = max(gains, key=lambda a: gains[a]) if gains else first
     v["best_single_gain"] = gains.get(v["best_single"], 0.0)
+    v["min_p_op_24h"] = min(by[(a, key_an)]["p_op_24h"] for a in archs)
+    v["max_p_op_24h"] = max(by[(a, key_an)]["p_op_24h"] for a in archs)
     # monitoring-zone anomaly (downhole gauge only)
     if "monitoring_zone" in anomalies:
         v["mz_first"] = by[(first, "monitoring_zone")]
@@ -141,6 +211,9 @@ def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
         }
         for x in ver
     ]
+    v["ver_max_rel_se"] = max(
+        max(r["se_24"] / r["des_24"], r["se_r30"] / r["des_r30"]) for r in v["ver_rows"] if r["des_24"] > 0
+    )
     # E2
     e2 = res["e2"]
     v["e2_anomaly"] = e2["anomaly"]
@@ -170,6 +243,8 @@ def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
     v["e2_max_p24"] = max(s["exact"]["metrics"]["p_op_24h"] for s in s0)
     v["e2_min_q95"] = min(s["exact"]["metrics"]["q95_op_h"] for s in s0)
     v["e2_max_q95"] = max(s["exact"]["metrics"]["q95_op_h"] for s in s0)
+    v["e2_fracs"] = sorted({s["closure_fraction"] for s in surf})
+    v["e2_durs"] = sorted({s["closure_duration_days"] for s in surf})
     worst = max(s0, key=lambda s: s["exact"]["metrics"]["q95_op_h"])
     v["e2_worst"] = {"f": worst["closure_fraction"], "d": worst["closure_duration_days"], **worst["exact"]["metrics"]}
     # E3
@@ -182,6 +257,7 @@ def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
     v["e3_rows"] = [
         {
             "mode": g["access_mode"],
+            "mode_label": ACCESS_NAMES.get(g["access_mode"], g["access_mode"]),
             "period": g["review_period_days"],
             "pc": g["report_compliance"],
             "q95": g["exact"]["metrics"]["q95_reg_h"],
@@ -220,6 +296,7 @@ def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
         v["e3_none_lowpc"] = pick("none", periods[0], pcs[0])
         v["e3_none_highpc"] = pick("none", periods[0], pcs[-1])
         v["e3_rt_lowpc"] = pick("realtime", periods[0], pcs[0])
+        v["e3_rt_highpc"] = pick("realtime", periods[0], pcs[-1])
     # E4
     e4 = res["e4"]
     v["e4_rows"] = [
@@ -238,9 +315,16 @@ def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
         }
         for r in e4["rows"]
     ]
-    pers = [r["inspection_period_days"] for r in e4["rows"] if r["anomaly"] == e4["rows"][0]["anomaly"]]
+    e4_an = e4["rows"][0]["anomaly"]
+    pers = [r["inspection_period_days"] for r in e4["rows"] if r["anomaly"] == e4_an]
     v["e4_periods"] = pers
-    v["e4_anomaly"] = e4["rows"][0]["anomaly"]
+    v["e4_anomaly"] = e4_an
+    e4_main = [r for r in v["e4_rows"] if r["anomaly"] == e4_an]
+    v["e4_full_p30_max"] = max(r["full_p30"] for r in e4_main)
+    v["e4_full_p30_min"] = min(r["full_p30"] for r in e4_main)
+    v["e4_range_pp"] = 100 * (v["e4_full_p30_max"] - v["e4_full_p30_min"])
+    v["e4_annual"] = next((r for r in e4_main if r["period"] == 365), e4_main[-1])
+    v["e4_shortest"] = e4_main[0]
     # E5
     e5 = res["e5"]
     v["e5_lambda_du"] = e5["lambda_du"]
@@ -250,6 +334,18 @@ def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
     twelve = next((c for c in e5["curves"] if c["proof_test_months"] == 12), e5["curves"][-1])
     v["e5_12"] = twelve
     v["e5_betas"] = list(twelve["pfd_1oo2"].keys())
+    header = ["Proof-test interval (months)", "PFD 1oo1"] + [
+        f"PFD 1oo2, $\\beta$ = {float(b):g}" for b in v["e5_betas"]
+    ]
+    lines = ["| " + " | ".join(header) + " |", "|" + "|".join(["---"] * len(header)) + "|"]
+    for c in e5["curves"]:
+        cells = [f"{c['proof_test_months']:g}", sci(c["pfd_1oo1"], 3)] + [
+            sci(c["pfd_1oo2"][b], 3) for b in v["e5_betas"]
+        ]
+        lines.append("| " + " | ".join(cells) + " |")
+    v["e5_table_md"] = "\n".join(lines)
+    v["e5_max_z"] = max(abs(c["pfd_simulated"] - c["pfd_formula"]) / c["se"] for c in e5["checks"] if c["se"] > 0)
+    v["e5_max_rel_se"] = max(c["se"] / c["pfd_simulated"] for c in e5["checks"] if c["pfd_simulated"] > 0)
     # E6
     e6 = res["e6"]
     v["e6_n"] = e6["n_samples"]
@@ -263,6 +359,10 @@ def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
         rows.sort(key=lambda r: -r["ST"])
         v["e6_outputs"][name] = rows
     v["e6_top"] = {name: rows[0] for name, rows in v["e6_outputs"].items()}
+    v["e6_output_names"] = OUTPUT_NAMES
+    v["e6_groups"] = {}
+    for p in e6.get("parameters", []):
+        v["e6_groups"].setdefault(p["group"], []).append(PARAM_NAMES.get(p["name"], p["name"].replace("_", " ")))
     # E7
     e7 = res["e7"]
     v["e7_rows"] = []
@@ -278,19 +378,30 @@ def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
     v["e7_short"] = r0[0]
     v["e7_long"] = r0[-1]
     v["e7_sensors"] = e7["sensors"]
+    v["e7_sensor_names"] = ", ".join(SENSOR_NAMES.get(s, s) for s in e7["sensors"])
     a2 = [r for r in v["e7_rows"] if r["arch"] == "A2" and r["d"] == r0[0]["d"]]
     if a2:
         v["e7_a2_short"] = a2[0]
     des_rows = [r for r in v["e7_rows"] if "des_missed" in r and r["des_missed"]]
     v["e7_max_rel_se"] = max((r["des_se"] / r["des_missed"] for r in des_rows), default=0.0)
     v["e7_max_abs_se"] = max((r["des_se"] for r in des_rows), default=0.0)
+    v["e7_max_z"] = max((abs(r["des_missed"] - r["p_missed_detection"]) / r["des_se"] for r in des_rows), default=0.0)
     v["e3_max_se_p30"] = max(r["des_se_p30"] for r in v["e3_rows"])
     v["e4_max_se_p30"] = max(r["des_se_p30"] for r in v["e4_rows"])
+    v["e3_max_rel_se_p30"] = max(r["des_se_p30"] / r["des_p30"] for r in v["e3_rows"] if r["des_p30"] > 0)
+    v["e4_max_rel_se_p30"] = max(r["des_se_p30"] / r["des_p30"] for r in v["e4_rows"] if r["des_p30"] > 0)
     v["e7_archs"] = list(dict.fromkeys(r["architecture"] for r in e7["rows"]))
     # tables
     tdir = ROOT / cfg.results_dir / "tables"
-    v["table1"] = read_csv(tdir / "table1_component_parameters.csv")
-    v["table2"] = read_csv(tdir / "table2_architecture_catalogue.csv")
+    v["table1"] = [
+        {
+            **r,
+            "name": COMPONENT_NAMES.get(r["component"], r["component"].replace("_", " ")),
+            "source_label": SOURCE_NAMES.get(r["source_id"], "hypothetical"),
+        }
+        for r in read_csv(tdir / "table1_component_parameters.csv")
+    ]
+    v["table2"] = read_csv(tdir / "table2_architecture_catalog.csv")
     v["provisions"] = read_csv(ROOT / "data" / "transcribed" / "docket_provisions_entry1.csv")
     v["nureg"] = read_csv(ROOT / "data" / "transcribed" / "nureg_component_rates_entry1.csv")
     v["git_commit"] = git_commit()
@@ -312,6 +423,9 @@ def render(template: Path, values: dict[str, Any]) -> str:
     )
     env.filters["h"] = fmt_h
     env.filters["pct"] = pct
+    env.filters["sci"] = sci
+    env.filters["days"] = days
+    env.filters["yesno"] = yesno
     env.filters["short"] = short_label
     env.globals["zip"] = zip
     return env.get_template(template.name).render(**values)

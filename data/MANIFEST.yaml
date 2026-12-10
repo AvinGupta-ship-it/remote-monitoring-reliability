@@ -2,7 +2,7 @@
 # Raw files are stored unmodified under data/raw/ but are not redistributed in git;
 # scripts/fetch_data.py downloads them and verifies the SHA-256 checksums listed here.
 # Source ranks follow Section 2.3: 1 regulation/docket, 2 agency dataset, 3 peer-reviewed or
-# standard, 4 national-laboratory report, 5 grey literature.
+# standard, 4 national-laboratory report, 5 gray literature.
 retrieval_date: "2026-12-09"
 sources:
   - id: fr_2026_22085
