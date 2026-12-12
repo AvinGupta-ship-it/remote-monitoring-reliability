@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 
-from remotemon.experiments.common import Context, convergence_table, des_payload, exact_payload
+from remotemon.experiments.common import Context, batch_summary, des_payload, exact_payload
 from remotemon.sis import pfd_1oo1
 
 
@@ -58,8 +58,8 @@ def run(ctx: Context) -> dict[str, Any]:
                     "max_abs_diff_reg": float(diff_reg.max()),
                     "max_z_op": float(z_op[s.se_f_op > 0].max()) if np.any(s.se_f_op > 0) else 0.0,
                     "max_z_reg": float(z_reg[s.se_f_reg > 0].max()) if np.any(s.se_f_reg > 0) else 0.0,
-                    "convergence_24h": convergence_table(s, 24.0),
-                    "convergence_30d": convergence_table(s, 720.0),
+                    "batch_24h": batch_summary(s, 24.0),
+                    "batch_30d": batch_summary(s, 720.0),
                 }
             )
     return {

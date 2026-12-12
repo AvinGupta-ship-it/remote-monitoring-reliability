@@ -71,20 +71,32 @@ Stage of the observation process (`markov.Stage`):
    persistent anomaly whether or not instruments recorded it, and a transient anomaly
    only if an archive exists.
 
-Periodic schedules are represented in the exact evaluator by exponential timers with
-mean equal to half the period (the mean residual time to the next event of a schedule
-with uniformly random phase); the simulator uses the deterministic schedules with a
-random phase. The configuration `timers: exponential` makes the simulator use the same
-exponential timers, which is the setting of the CTMC–DES verification.
+Periodic schedules have a phase that is uniformly random relative to the anomaly, so
+the residual time to the next scheduled event is Uniform(0, T). The exact evaluator
+represents that residual by a phase-type clock: an equal-weight mixture of
+Erlang(j, (k+1)/T), j = 1..k, realized as a Coxian chain of k phases with a single entry
+state (`oversight.Clock`); its mean is exactly T/2 and its distribution function differs
+from the uniform by at most about 1/sqrt(2 pi k) near t = T (`schedule_phases`, 64 in
+the main configuration; `inspection_phases`, 8, for the inspection clock of transient
+anomalies, which starts when a record is created). The inspection of a persistent
+anomaly is independent of the rest of the chain and is applied exactly: the survival
+functions multiply by (1 − t/I)^+ and the means use the truncated-mean identity
+E[min(X, U)] = p0·y − (p0 − w)·z / I with y = (−A)^{-1} 1, z = (−A)^{-1} y and w the
+state distribution at time I. The simulator has two schedule modes: `timers:
+deterministic` uses the schedules themselves with a random phase (so the residual is
+exactly uniform); `timers: phase_type` draws the evaluator's mixture, which is the
+setting of the CTMC–DES verification (the inspection of a persistent anomaly stays
+deterministic in both modes, matching the exact treatment).
 
 ## 4. Exact analysis
 
 The base generator is Q_base = ⊕_e (⊕_b Q_b(e)) + Q_env ⊗ I, assembled with Kronecker
 sums per environment state. The stationary distribution solves πQ = 0, Σπ = 1.
 
-The awareness chain has states (x, s) with x a base state and s a pre-awareness stage;
-stages in which the operator is aware are lumped over x because the remaining timers do
-not depend on the field state. Instantaneous consequences of a base transition (a record
+The awareness chain has states (x, s) with x a base state and s an upstream stage (the
+record has not yet reached the control room); every downstream stage (alarm handling,
+operator review clock, report phases, semi-annual clock, regulator access clock) is
+lumped over x because nothing after forwarding depends on the field state. Instantaneous consequences of a base transition (a record
 is created, a record is forwarded, an alarm starts) are applied to the stage when the
 transition is assembled, so the chain stays a CTMC. The first-passage distribution to
 the aware sets is phase-type, F(t) = 1 − α exp(Tt) 1, evaluated by uniformization
@@ -127,5 +139,7 @@ availability × (1 − PFD).
 
 Saltelli sampling (SALib) over independent inputs with log-uniform or uniform
 distributions; Jansen estimators of first-order and total indices by parameter group
-(design, operation, environment, component), with bootstrap confidence intervals. The
-model evaluated is the exact Markov evaluator with exponential timers.
+(design; operator alarm handling and reporting; regulator data access, review and
+inspection; environment; component), with bootstrap confidence intervals. The model
+evaluated is the exact Markov evaluator with 16-phase schedule clocks and a
+single-phase buffer delay (E6 configuration).

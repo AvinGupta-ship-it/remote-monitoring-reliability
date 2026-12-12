@@ -31,7 +31,7 @@ def test_des_matches_ctmc_within_monte_carlo_error(cfg) -> None:  # type: ignore
         40 * 8760.0,
         4 * 8760.0,
         300,
-        "exponential",
+        "phase_type",
         "markov",
     )
     for t in (1.0, 24.0, 168.0, 720.0):

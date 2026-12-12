@@ -8,6 +8,16 @@ from typing import Any
 from remotemon.experiments.common import Context, des_payload, exact_payload
 
 
+def closed_form_inspection_only(period_h: float) -> dict[str, float]:
+    """Awareness through a schedule with random phase alone: residual Uniform(0, T)."""
+    return {
+        "p_reg_30d": min(720.0 / period_h, 1.0),
+        "p_reg_6mo": min(4380.0 / period_h, 1.0),
+        "mean_reg_h": period_h / 2.0,
+        "q95_reg_h": 0.95 * period_h,
+    }
+
+
 def run(ctx: Context) -> dict[str, Any]:
     cfg = ctx.cfg
     e4 = cfg.experiments.e4
@@ -32,6 +42,9 @@ def run(ctx: Context) -> dict[str, Any]:
                     "anomaly": an,
                     "exact_full_chain": exact_payload(r_full),
                     "exact_inspection_only": exact_payload(r_insp),
+                    "closed_form_inspection_only": (
+                        closed_form_inspection_only(period_d * 24.0) if a.persistent else None
+                    ),
                     "des_full_chain": des_payload(s),
                 }
             )

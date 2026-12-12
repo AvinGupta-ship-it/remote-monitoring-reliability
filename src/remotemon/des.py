@@ -21,9 +21,9 @@ import numpy as np
 
 from remotemon.architecture import ChainModel, Environment, RedundantBlock, TelemetryBlock
 from remotemon.components import RepairTime, VisitLogistics
-from remotemon.oversight import AnomalyParams, OversightParams
+from remotemon.oversight import AnomalyParams, Clock, OversightParams
 
-TimerMode = Literal["exponential", "deterministic"]
+TimerMode = Literal["phase_type", "deterministic"]
 RepairMode = Literal["markov", "general"]
 
 
@@ -361,19 +361,25 @@ def simulate_trajectory(chain: ChainModel, horizon: float, rng: np.random.Genera
 
 # --------------------------------------------------------------------------- observer
 class Schedule:
-    """Periodic schedule with a random phase, or an exponential surrogate."""
+    """Periodic schedule with a random phase, or the phase-type residual used by the exact evaluator.
 
-    def __init__(self, period_h: float, mode: TimerMode, rng: np.random.Generator) -> None:
+    In ``deterministic`` mode the events are ``phase + n * period``; the residual time to the
+    next event from an independent time point is then exactly Uniform(0, period). In
+    ``phase_type`` mode the residual is drawn from the Coxian clock of the evaluator.
+    """
+
+    def __init__(self, period_h: float, mode: TimerMode, rng: np.random.Generator, phases: int) -> None:
         self.period = period_h
         self.mode = mode
         self.rng = rng
         self.phase = float(rng.uniform(0.0, period_h)) if math.isfinite(period_h) and period_h > 0 else 0.0
+        self.clock = Clock.for_period(period_h, phases)
 
     def next_after(self, t: float) -> float:
         if not math.isfinite(self.period) or self.period <= 0:
             return math.inf
-        if self.mode == "exponential":
-            return t + float(self.rng.exponential(self.period / 2.0))
+        if self.mode == "phase_type":
+            return t + self.clock.sample(self.rng)
         k = math.ceil((t - self.phase) / self.period)
         return self.phase + k * self.period
 
@@ -417,17 +423,21 @@ class Observer:
             self.auto = never
         self.tel = traj.up["tel"]
         self.live = StepFunction.combine([self.rec, self.tel], "and")
-        self.op_review = Schedule(ov.operator_review_h, timer_mode, rng)
-        self.inspection = Schedule(ov.inspection_h, timer_mode, rng)
-        self.reg_review = Schedule(ov.regulator_review_h, timer_mode, rng)
-        self.submission = Schedule(ov.submission_period_h, timer_mode, rng)
-        self.semiannual = Schedule(ov.semiannual_h, timer_mode, rng)
+        k = ov.schedule_phases
+        self.op_review = Schedule(ov.operator_review_h, timer_mode, rng, k)
+        # the evaluator applies the inspection of a persistent anomaly as an exact uniform residual,
+        # which is what a deterministic schedule with random phase gives
+        insp_mode: TimerMode = "deterministic" if anomaly.persistent else timer_mode
+        self.inspection = Schedule(ov.inspection_h, insp_mode, rng, ov.inspection_phases)
+        self.reg_review = Schedule(ov.regulator_review_h, timer_mode, rng, k)
+        self.submission = Schedule(ov.submission_period_h, timer_mode, rng, k)
+        self.semiannual = Schedule(ov.semiannual_h, timer_mode, rng, k)
 
     def _buffer_h(self) -> float:
         b = self.ov.buffer_h
         if not math.isfinite(b) or b <= 0:
             return b
-        if self.mode == "exponential":
+        if self.mode == "phase_type":
             return _erlang(self.rng, self.ov.buffer_phases, b)
         return b
 
@@ -438,7 +448,7 @@ class Observer:
         else:
             assert self.an.duration_h is not None
             d = self.an.duration_h
-            t_end = t0 + (_erlang(rng, ov.duration_phases, d) if self.mode == "exponential" else d)
+            t_end = t0 + (_erlang(rng, ov.duration_phases, d) if self.mode == "phase_type" else d)
         # automatic action
         t_auto = self.auto.first_true(t0, t_end)
         # recording
@@ -511,7 +521,9 @@ class SimulationResult:
     mean_reg_h: float
     se_mean_reg_h: float
     q95_op_h: float
+    q90_reg_h: float
     q95_reg_h: float
+    q99_reg_h: float
     n_anomalies: int
     n_trajectories: int
     unobserved_fraction: float
@@ -594,7 +606,9 @@ def simulate_awareness(
         mean_reg_h=float(np.nanmean(mr)),
         se_mean_reg_h=float(np.nanstd(mr, ddof=1) / sq),
         q95_op_h=float(np.quantile(op_all, 0.95)) if op_all.size else math.inf,
+        q90_reg_h=float(np.quantile(reg_all, 0.90)) if reg_all.size else math.inf,
         q95_reg_h=float(np.quantile(reg_all, 0.95)) if reg_all.size else math.inf,
+        q99_reg_h=float(np.quantile(reg_all, 0.99)) if reg_all.size else math.inf,
         n_anomalies=trajectories * anomalies_per_trajectory,
         n_trajectories=trajectories,
         unobserved_fraction=float(unobs.mean()),

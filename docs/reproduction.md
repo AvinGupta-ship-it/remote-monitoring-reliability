@@ -43,18 +43,20 @@ seed 20261209); the wall-clock times are recorded in `results/summary/run.json`.
 
 | Step | Time |
 |---|---|
-| E1 architectures (32 exact evaluations, 4 simulation verifications) | about 3 min |
-| E2 repair access (8 scenarios, 32 response-surface points) | about 2 min |
-| E3 data access (27 exact and 27 simulation runs) | about 1 min |
-| E4 inspection (20 exact, 10 simulation runs) | under 1 min |
+| E1 architectures (32 exact evaluations, 4 simulation verifications of 40 trajectories) | about 63 min |
+| E2 repair access (8 scenarios, 32 response-surface points) | about 6 min |
+| E3 data access (27 exact runs, 27 exact runs at zero compliance, 27 simulation runs) | about 5 min |
+| E4 inspection (10 exact full-chain and 10 inspection-only runs, 10 simulation runs) | about 6 min |
 | E5 shut-off PFD | under 1 min |
-| E6 grouped Sobol (24,576 exact evaluations on all cores) | about 22 min |
-| E7 anomaly duration (40 exact, 9 simulation runs) | about 3 min |
+| E6 grouped Sobol (28,672 exact evaluations on all cores) | about 64 min |
+| E7 anomaly duration (40 exact runs, 9 verification and 9 sensitivity simulation runs) | about 34 min |
 | Figures and documents | about 1 min |
 
-Total: about 35 minutes (two recorded runs: 33 and 32 minutes of experiments plus figures and documents). `make quick` takes a few minutes. The largest exact
-chain (architecture A8 with a transient anomaly) has about 20,000 states and needs about
-50,000 uniformization terms for a two-year horizon.
+Total: about 3 hours (one recorded run: 179.5 minutes of experiments plus figures and
+documents). `make quick` takes about 4 minutes. The largest exact chain (architecture A8
+with a transient anomaly) has about 168,000 states and needs about 52,000 uniformization
+terms for a two-year horizon; the phase-type schedule clocks (64 phases) and the exact
+treatment of the inspection residual set the size of the chains.
 
 ## Determinism
 

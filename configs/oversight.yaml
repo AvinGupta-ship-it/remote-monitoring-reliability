@@ -7,8 +7,8 @@ oversight:
   p_missed_alarm: 0.05                  # HYPOTHETICAL
   operator_review_period: "24 hour"     # HYPOTHETICAL daily data review
   report_compliance: 0.95               # HYPOTHETICAL
-  report_delay_mean: "12 hour"          # HYPOTHETICAL (within the 24-hour requirement)
-  report_phases: 2
+  report_delay_mean: "12 hour"          # HYPOTHETICAL; Erlang-10 spread keeps the mass beyond 24 h below 1%
+  report_phases: 10
   semiannual_period: "182.5 day"        # 40 CFR 146.91(a); 20 AAC 25.1610(b)
   access_mode: periodic                 # HYPOTHETICAL baseline: periodic submission of continuous data
   regulator_review_period: "7 day"      # HYPOTHETICAL (real-time access mode)
@@ -17,6 +17,8 @@ oversight:
   inspection_period: "365 day"          # Program Description p. 21 (annual inspections)
   buffer_phases: 3
   duration_phases: 2
+  schedule_phases: 64                   # phases of the clocks representing periodic schedules
+  inspection_phases: 8                  # phases of the inspection clock for transient anomalies
   source:
     source_id: docket_0010
     rank: 1

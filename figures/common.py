@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -24,6 +25,19 @@ from remotemon.provenance import sha256_of_file, sha256_of_text, write_sidecar  
 # Okabe-Ito palette (colorblind-safe); fixed assignment order, never cycled.
 OKABE_ITO = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9"]
 LINESTYLES = ["-", "--", "-.", ":"]
+# One color and line style per architecture, the same in every figure.
+ARCH_STYLE = {
+    "A1": ("#000000", "-"),
+    "A2": ("#0072B2", "--"),
+    "A3": ("#E69F00", "-"),
+    "A4": ("#009E73", "-."),
+    "A5": ("#D55E00", "-"),
+    "A6": ("#CC79A7", ":"),
+    "A7": ("#56B4E9", "-"),
+    "A8": ("#0072B2", "-"),
+}
+# Sequential (single-hue) palette for ordered series, light to dark.
+SEQUENTIAL_BLUES = ["#9ecae1", "#6baed6", "#3182bd", "#08519c"]
 HYPO = "Hypothetical scenario parameters; see Table 1."
 # Text width of the documents (letter paper, 1 in margins); figures are drawn at this width so
 # that the font sizes in matplotlibrc are the printed sizes.
@@ -33,10 +47,10 @@ TEXT_WIDTH_IN = 6.5
 ARCH_SHORT = {
     "A1": "A1 baseline",
     "A2": "A2 + 72 h buffer",
-    "A3": "A3 + 2nd telemetry",
-    "A4": "A4 + 2nd transmitters",
-    "A5": "A5 + 2nd gauge",
-    "A6": "A6 hybrid power",
+    "A3": "A3 + 2nd telemetry path",
+    "A4": "A4 + 2nd transmitter set",
+    "A5": "A5 + 2nd downhole gauge",
+    "A6": "A6 hybrid power (replaces grid)",
     "A7": "A7 dual telemetry, transmitters, buffer",
     "A8": "A8 all redundancy, hybrid power",
 }
@@ -57,6 +71,17 @@ OUTPUT_SHORT = {
 
 def arch_label(aid: str) -> str:
     return ARCH_SHORT.get(aid, aid)
+
+
+def arch_style(aid: str) -> tuple[str, str]:
+    """(color, line style) of an architecture, fixed across figures."""
+    return ARCH_STYLE.get(aid, ("#777777", "-"))
+
+
+def label_panels(axes: Any, labels: str = "abcdefgh") -> None:
+    """Put (a), (b), ... at the top left corner outside each axes."""
+    for ax, lab in zip(list(axes), labels, strict=False):
+        ax.text(-0.02, 1.04, f"({lab})", transform=ax.transAxes, ha="right", va="bottom", fontsize=9, weight="bold")
 
 
 def anomaly_label(name: str) -> str:
@@ -109,17 +134,26 @@ def style_for(i: int) -> tuple[str, str]:
     return OKABE_ITO[i % len(OKABE_ITO)], LINESTYLES[(i // len(OKABE_ITO)) % len(LINESTYLES)]
 
 
-def hours_axis(ax: Any, which: str = "x") -> None:
-    ticks = [1, 24, 168, 720, 8760]
-    labels = ["1 h", "1 d", "1 wk", "30 d", "1 yr"]
+HOUR_TICKS = [1, 6, 24, 168, 720, 4380, 17520]
+HOUR_LABELS = ["1 h", "6 h", "1 d", "1 wk", "30 d", "6 mo", "2 yr"]
+
+
+def hours_axis(ax: Any, which: str = "x", lo: float = 1.0, hi: float = 17520.0) -> None:
+    """Log axis in hours with ticks labeled in readable units between ``lo`` and ``hi``."""
+    ticks = [t for t in HOUR_TICKS if lo <= t <= hi]
+    labels = [lab for t, lab in zip(HOUR_TICKS, HOUR_LABELS, strict=True) if lo <= t <= hi]
     if which == "x":
         ax.set_xscale("log")
+        ax.set_xlim(lo, hi)
         ax.set_xticks(ticks)
         ax.set_xticklabels(labels)
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     else:
         ax.set_yscale("log")
+        ax.set_ylim(lo, hi)
         ax.set_yticks(ticks)
         ax.set_yticklabels(labels)
+        ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
 
 
 def config_from_argv() -> RootConfig:

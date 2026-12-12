@@ -36,7 +36,7 @@ architectures:
     buffer_hours: 0
     power: grid
   A6:
-    label: "A6: A1 + redundant hybrid power"
+    label: "A6: A1 with a two-train hybrid power supply replacing grid power"
     dpg_units: 1
     spt_units: 1
     telemetry_paths: 1
@@ -50,7 +50,7 @@ architectures:
     buffer_hours: "72 hour"
     power: grid
   A8:
-    label: "A8: A7 + dual gauges + hybrid power + 168 h buffer"
+    label: "A8: A7 + dual gauges + 168 h buffer, hybrid power replacing grid power"
     dpg_units: 2
     spt_units: 2
     telemetry_paths: 2

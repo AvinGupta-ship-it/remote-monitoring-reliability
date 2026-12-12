@@ -188,6 +188,8 @@ class OversightSpec(StrictModel):
     inspection_period: float
     buffer_phases: int = Field(default=3, ge=1)
     duration_phases: int = Field(default=2, ge=1)
+    schedule_phases: int = Field(default=64, ge=1)
+    inspection_phases: int = Field(default=8, ge=1)
     source: SourceSpec
 
     @field_validator(
@@ -211,6 +213,12 @@ class OversightSpec(StrictModel):
     @classmethod
     def _prob(cls, v: Any) -> float:
         return to_dimensionless(v)
+
+    @model_validator(mode="after")
+    def _positive_delays(self) -> OversightSpec:
+        if self.alarm_ack_mean <= 0 or self.report_delay_mean <= 0:
+            raise ValueError("alarm_ack_mean and report_delay_mean must be positive")
+        return self
 
 
 class AnomalySpec(StrictModel):
@@ -274,7 +282,7 @@ class DESSpec(StrictModel):
     horizon: float
     warmup: float
     anomalies_per_trajectory: int = Field(ge=1)
-    timers: Literal["exponential", "deterministic"] = "deterministic"
+    timers: Literal["phase_type", "deterministic"] = "deterministic"
     repairs: Literal["markov", "general"] = "general"
 
     @field_validator("horizon", "warmup", mode="before")
@@ -328,7 +336,7 @@ class E5Spec(StrictModel):
 
 class SobolParameter(StrictModel):
     name: str
-    group: Literal["design", "operation", "environment", "component"]
+    group: Literal["design", "operator", "regulator", "environment", "component"]
     low: float
     high: float
     scale: Literal["log", "linear"] = "log"
@@ -343,6 +351,8 @@ class E6Spec(StrictModel):
     bootstrap: int = Field(default=200, ge=10)
     parameters: list[SobolParameter]
     workers: int = Field(default=0, ge=0)
+    schedule_phases: int = Field(default=16, ge=1)
+    buffer_phases: int = Field(default=1, ge=1)
 
 
 class E7Spec(StrictModel):
@@ -351,6 +361,12 @@ class E7Spec(StrictModel):
     sensors: list[Literal["spt", "dpg"]]
     durations_hours: list[float]
     des: DESSpec
+    t_max: float | None = None
+
+    @field_validator("t_max", mode="before")
+    @classmethod
+    def _hours(cls, v: Any) -> float | None:
+        return None if v is None else to_hours(v)
 
 
 class ExperimentsSpec(StrictModel):
@@ -386,14 +402,24 @@ class RootConfig(StrictModel):
         return self
 
 
+def _deep_update(target: dict[str, Any], source: dict[str, Any]) -> dict[str, Any]:
+    """Merge ``source`` into ``target``; nested mappings merge key by key, later values win."""
+    for key, value in source.items():
+        if isinstance(value, dict) and isinstance(target.get(key), dict):
+            _deep_update(target[key], value)
+        else:
+            target[key] = value
+    return target
+
+
 def _merge_includes(doc: dict[str, Any], base: Path) -> dict[str, Any]:
-    """Resolve ``include: [file, ...]`` entries (shallow merge, later files win)."""
+    """Resolve ``include: [file, ...]`` entries (mappings merge recursively, later files win)."""
     includes = doc.pop("include", [])
     merged: dict[str, Any] = {}
     for inc in includes:
         sub = yaml.safe_load((base / inc).read_text())
-        merged.update(_merge_includes(sub, base))
-    merged.update(doc)
+        _deep_update(merged, _merge_includes(sub, base))
+    _deep_update(merged, doc)
     return merged
 
 

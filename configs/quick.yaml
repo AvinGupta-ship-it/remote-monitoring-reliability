@@ -7,6 +7,9 @@ include:
 name: quick
 seed: 20261209
 results_dir: results/quick
+oversight:
+  schedule_phases: 16
+  inspection_phases: 4
 numerics:
   t_max: "365 day"
   grid_points: 80
@@ -24,7 +27,7 @@ experiments:
       horizon: "20 year"
       warmup: "5 year"
       anomalies_per_trajectory: 100
-      timers: exponential
+      timers: phase_type
       repairs: markov
   e2:
     architectures: [A1, A7]
@@ -83,11 +86,15 @@ experiments:
       - {name: telemetry_paths, group: design, low: 0.0, high: 1.0, scale: linear, hypothetical: true}
       - {name: spt_units, group: design, low: 0.0, high: 1.0, scale: linear, hypothetical: true}
       - {name: ccf_beta, group: design, low: 0.02, high: 0.2, scale: log, hypothetical: true}
-      - {name: operator_review_h, group: operation, low: 4.0, high: 168.0, scale: log, hypothetical: true}
-      - {name: regulator_review_h, group: operation, low: 24.0, high: 2160.0, scale: log, hypothetical: true}
-      - {name: inspection_h, group: operation, low: 720.0, high: 17520.0, scale: log, hypothetical: true}
-      - {name: report_compliance, group: operation, low: 0.7, high: 1.0, scale: linear, hypothetical: true}
+      - {name: operator_review_h, group: operator, low: 4.0, high: 168.0, scale: log, hypothetical: true}
+      - {name: p_missed_alarm, group: operator, low: 0.01, high: 0.2, scale: log, hypothetical: true}
+      - {name: report_compliance, group: operator, low: 0.7, high: 1.0, scale: linear, hypothetical: true}
+      - {name: access_mode, group: regulator, low: 0.0, high: 1.0, scale: linear, hypothetical: true}
+      - {name: regulator_review_h, group: regulator, low: 24.0, high: 2160.0, scale: log, hypothetical: true}
+      - {name: submission_review_h, group: regulator, low: 24.0, high: 336.0, scale: log, hypothetical: true}
+      - {name: inspection_h, group: regulator, low: 720.0, high: 17520.0, scale: log, hypothetical: true}
   e7:
+    t_max: "90 day"
     architectures: [A1, A2]
     access_scenario: scenario_hypothetical_seasonal
     sensors: [spt]

@@ -8,6 +8,18 @@ from typing import Any
 from remotemon.experiments.common import Context, des_payload, exact_payload
 
 
+def ratio_to_report_only(grid: list[dict[str, Any]], key: str = "q95_reg_h") -> None:
+    """Attach ``<key>_ratio_to_report_only``: the value divided by the report-only value at the same compliance."""
+    ref: dict[float, float | None] = {}
+    for g in grid:
+        if g["access_mode"] == "none":
+            ref.setdefault(g["report_compliance"], g["exact"]["metrics"][key])
+    for g in grid:
+        q = g["exact"]["metrics"][key]
+        r = ref.get(g["report_compliance"])
+        g[f"{key}_ratio_to_report_only"] = (q / r) if (q and r) else None
+
+
 def run(ctx: Context) -> dict[str, Any]:
     cfg = ctx.cfg
     e3 = cfg.experiments.e3
@@ -21,13 +33,18 @@ def run(ctx: Context) -> dict[str, Any]:
     k = 0
     for mode in e3.access_modes:
         for period_d in e3.regulator_review_periods_days:
+            # latency conditional on no 24-hour report: the compliance draw is independent of every
+            # other part of the chain, so the conditional law is the law with compliance zero
+            ov0 = base_ov.with_(
+                access_mode=mode,
+                regulator_review_h=period_d * 24.0,
+                submission_period_h=period_d * 24.0,
+                report_compliance=0.0,
+            )
+            r0 = ctx.evaluator(chain, ov0).evaluate(anomaly)
+            no_report = exact_payload(r0, with_curves=False)
             for pc in e3.report_compliance:
-                ov = base_ov.with_(
-                    access_mode=mode,
-                    regulator_review_h=period_d * 24.0,
-                    submission_period_h=period_d * 24.0,
-                    report_compliance=pc,
-                )
+                ov = ov0.with_(report_compliance=pc)
                 ev = ctx.evaluator(chain, ov)
                 r = ev.evaluate(anomaly)
                 s = ctx.simulate(chain, ov, anomaly, ev.t_grid, e3.des, seeds[k])
@@ -38,18 +55,12 @@ def run(ctx: Context) -> dict[str, Any]:
                         "review_period_days": period_d,
                         "report_compliance": pc,
                         "exact": exact_payload(r),
+                        "exact_no_report": no_report,
                         "des": des_payload(s),
                     }
                 )
-    ref = (
-        next(g for g in grid if g["access_mode"] == "none" and g["report_compliance"] == e3.report_compliance[0])
-        if "none" in e3.access_modes
-        else grid[0]
-    )
-    ref_q95 = ref["exact"]["metrics"]["q95_reg_h"]
-    for g in grid:
-        q = g["exact"]["metrics"]["q95_reg_h"]
-        g["q95_ratio_to_report_only"] = (q / ref_q95) if (q and ref_q95) else None
+    ratio_to_report_only(grid, "q95_reg_h")
+    ratio_to_report_only(grid, "q90_reg_h")
     return {
         "experiment": "E3",
         "architecture": e3.architecture,

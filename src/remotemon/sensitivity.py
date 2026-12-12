@@ -1,8 +1,9 @@
 """Grouped variance-based sensitivity analysis (Section 1.B.8, E6).
 
 Saltelli sampling with the Jansen estimators (SALib) on the exact Markov evaluator.
-Parameters are grouped as design, operation, environment and component; group
-indices use SALib's group support. Bootstrap confidence intervals are reported.
+Parameters are grouped as design, operator (alarm handling and reporting), regulator
+(data access, review and inspection), environment and component; group indices use
+SALib's group support. Bootstrap confidence intervals are reported.
 """
 
 from __future__ import annotations
@@ -106,16 +107,22 @@ def evaluate_point(cfg: RootConfig, values: dict[str, float], t_max: float = 720
         scenario = _scenario_with_closure(scenario, values["closure_fraction"])
     chain = build_chain(e6.base_architecture, arch, comps, scenario, overrides)
     ov = OversightParams.from_spec(cfg.oversight, chain.buffer_h)
-    changes: dict[str, object] = {"alarm_phases": 1, "report_phases": 1, "buffer_phases": 1}
+    changes: dict[str, object] = {"buffer_phases": e6.buffer_phases, "schedule_phases": e6.schedule_phases}
     if "operator_review_h" in values:
         changes["operator_review_h"] = values["operator_review_h"]
+    if "p_missed_alarm" in values:
+        changes["p_missed_alarm"] = values["p_missed_alarm"]
+    if "report_compliance" in values:
+        changes["report_compliance"] = values["report_compliance"]
+    if "access_mode" in values:
+        changes["access_mode"] = "realtime" if values["access_mode"] >= 0.5 else "periodic"
     if "regulator_review_h" in values:
         changes["regulator_review_h"] = values["regulator_review_h"]
         changes["submission_period_h"] = values["regulator_review_h"]
+    if "submission_review_h" in values:
+        changes["submission_review_h"] = values["submission_review_h"]
     if "inspection_h" in values:
         changes["inspection_h"] = values["inspection_h"]
-    if "report_compliance" in values:
-        changes["report_compliance"] = values["report_compliance"]
     ov = ov.with_(**changes)
     ev = MarkovEvaluator(chain, ov, t_max=t_max, grid_points=12, t_min=1.0)
     r = ev.evaluate(AnomalyParams.from_spec(e6.anomaly, cfg.anomalies[e6.anomaly]))

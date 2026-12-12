@@ -53,12 +53,14 @@ class Context:
     def oversight(self, chain: ChainModel) -> OversightParams:
         return OversightParams.from_spec(self.cfg.oversight, chain.buffer_h)
 
-    def evaluator(self, chain: ChainModel, ov: OversightParams | None = None) -> MarkovEvaluator:
+    def evaluator(
+        self, chain: ChainModel, ov: OversightParams | None = None, t_max: float | None = None
+    ) -> MarkovEvaluator:
         n = self.cfg.numerics
         return MarkovEvaluator(
             chain,
             ov or self.oversight(chain),
-            t_max=n.t_max,
+            t_max=n.t_max if t_max is None else t_max,
             grid_points=n.grid_points,
             t_min=n.t_min,
             tol=n.uniformization_tol,
@@ -132,8 +134,11 @@ def des_payload(s: SimulationResult, with_curves: bool = True) -> dict[str, Any]
         "se": {
             "p_op_24h": s.se_at("op", 24.0),
             "p_op_7d": s.se_at("op", 168.0),
+            "p_op_30d": s.se_at("op", 720.0),
             "p_reg_24h": s.se_at("reg", 24.0),
+            "p_reg_7d": s.se_at("reg", 168.0),
             "p_reg_30d": s.se_at("reg", 720.0),
+            "p_reg_6mo": s.se_at("reg", 4380.0),
             "mean_op_h": finite(s.se_mean_op_h),
             "mean_reg_h": finite(s.se_mean_reg_h),
             "p_missed_detection": s.se_p_missed,
@@ -150,25 +155,16 @@ def des_payload(s: SimulationResult, with_curves: bool = True) -> dict[str, Any]
     return d
 
 
-def convergence_table(s: SimulationResult, t_h: float) -> dict[str, list[float]]:
-    """Standard error of F_op(t) and F_reg(t) versus the number of trajectories used."""
+def batch_summary(s: SimulationResult, t_h: float) -> dict[str, float]:
+    """Batch-mean estimate of F_op(t) and F_reg(t) with its standard error over all trajectories."""
     j = int(np.argmin(np.abs(s.t_grid - t_h)))
     fo = s.per_batch_f_op[:, j]
     fr = s.per_batch_f_reg[:, j]
-    ns = [n for n in (2, 4, 8, 16, 32, 64, 128) if n <= len(fo)]
-    if len(fo) not in ns:
-        ns.append(len(fo))
-    out: dict[str, list[float]] = {
-        "n_trajectories": [],
-        "se_f_op": [],
-        "se_f_reg": [],
-        "f_op": [],
-        "f_reg": [],
+    n = len(fo)
+    return {
+        "n_trajectories": float(n),
+        "f_op": float(fo.mean()),
+        "se_f_op": float(fo.std(ddof=1) / math.sqrt(n)),
+        "f_reg": float(fr.mean()),
+        "se_f_reg": float(fr.std(ddof=1) / math.sqrt(n)),
     }
-    for n in ns:
-        out["n_trajectories"].append(float(n))
-        out["se_f_op"].append(float(fo[:n].std(ddof=1) / math.sqrt(n)))
-        out["se_f_reg"].append(float(fr[:n].std(ddof=1) / math.sqrt(n)))
-        out["f_op"].append(float(fo[:n].mean()))
-        out["f_reg"].append(float(fr[:n].mean()))
-    return out

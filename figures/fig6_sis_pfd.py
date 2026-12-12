@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import matplotlib.pyplot as plt
 
-from common import HYPO, OKABE_ITO, config_from_argv, load, results_hash, save, setup
+from common import HYPO, OKABE_ITO, SEQUENTIAL_BLUES, config_from_argv, load, results_hash, save, setup
 
 
 def main() -> None:
@@ -15,14 +15,14 @@ def main() -> None:
     months = [c["proof_test_months"] for c in curves]
     fig, ax = plt.subplots(figsize=(5.2, 4.2))
     ax.plot(
-        months, [c["pfd_1oo1"] for c in curves], color=OKABE_ITO[0], marker="o", ms=3, label="single channel (1oo1)"
+        months, [c["pfd_1oo1"] for c in curves], color=OKABE_ITO[3], marker="o", ms=3, label="single channel (1oo1)"
     )
-    betas = list(curves[0]["pfd_1oo2"].keys())
+    betas = sorted(curves[0]["pfd_1oo2"].keys(), key=float)
     for bi, b in enumerate(betas):
         ax.plot(
             months,
             [c["pfd_1oo2"][b] for c in curves],
-            color=OKABE_ITO[1 + bi],
+            color=SEQUENTIAL_BLUES[bi + (len(SEQUENTIAL_BLUES) - len(betas))],
             ls="--",
             marker="s",
             ms=3,
@@ -51,9 +51,9 @@ def main() -> None:
     caption = (
         "Figure 6. Average probability of failure on demand of the automatic shut-off function against the "
         "proof-test interval (E5) for a single channel (1oo1) and a redundant channel pair (1oo2) with "
-        f"beta-factor common cause; lambda_DU = {e5['lambda_du']:.2g}/h (hypothetical) plus a per-demand term "
-        f"of {e5['p_demand']:.2g}. Black ticks: simulation of hidden failures, proof tests and random demands "
-        f"(two standard errors) at beta = {e5['checks'][0]['beta']:g}. " + HYPO
+        f"beta-factor common cause (light to dark: increasing beta); lambda_DU = {e5['lambda_du']:.2g}/h "
+        f"(hypothetical) plus a per-demand term of {e5['p_demand']:.2g}. Black ticks: simulation of hidden "
+        f"failures, proof tests and random demands (two standard errors) at beta = {e5['checks'][0]['beta']:g}. " + HYPO
     )
     save(fig, cfg, "fig6_sis_pfd", {"e5.json": results_hash(cfg, "e5")}, caption)
 
