@@ -1,0 +1,32 @@
+{
+  "upload_type": "software",
+  "title": "remote-monitoring-reliability: time to awareness for monitoring-to-oversight chains at remote CO2 injection facilities",
+  "description": "<p>Stochastic reliability model of monitoring, telemetry, inspection and reporting chains at remote geologic CO2 injection (UIC Class VI) facilities. Computes time-to-awareness distributions, unavailability and missed-reporting probabilities for a catalog of monitoring architectures, repair-access scenarios and oversight arrangements, with a grouped variance-based sensitivity analysis, and builds a public comment on the EPA proposed rule \"Alaska Underground Injection Control (UIC) Program; Class VI Primacy\" (91 FR 68091, docket EPA-HQ-OW-2026-4588) with its technical attachment.</p><p>Code is licensed under the BSD 3-Clause License. Text, figures and derived data (docs/, comment/, figures under results/, data/transcribed/ and data/processed/) are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).</p>",
+  "creators": [
+    {
+      "name": "Gupta, Avin",
+      "affiliation": "Independent researcher"
+    }
+  ],
+  "access_right": "open",
+  "license": "BSD-3-Clause",
+  "notes": "Dual licensed: code under BSD-3-Clause; text, figures and derived data under CC BY 4.0.",
+  "keywords": [
+    "reliability",
+    "continuous-time Markov chain",
+    "phase-type distribution",
+    "discrete-event simulation",
+    "Class VI",
+    "underground injection control",
+    "carbon storage",
+    "regulatory oversight"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/AvinGupta-ship-it/remote-monitoring-reliability",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ]
+}

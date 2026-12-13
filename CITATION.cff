@@ -3,12 +3,24 @@ message: "If you use this software or its results, please cite it as below."
 title: "remote-monitoring-reliability: time to awareness for monitoring-to-oversight chains at remote CO2 injection facilities"
 type: software
 version: 1.0.0
-date-released: "2026-12-09"
-license: BSD-3-Clause
+date-released: "2026-12-13"
+license:
+  - BSD-3-Clause
+  - CC-BY-4.0
 repository-code: "https://github.com/AvinGupta-ship-it/remote-monitoring-reliability"
+abstract: >-
+  Stochastic reliability model of monitoring, telemetry, inspection and reporting chains at
+  remote geologic CO2 injection (UIC Class VI) facilities. Computes time-to-awareness
+  distributions, unavailability and missed-reporting probabilities for a catalog of
+  monitoring architectures, repair-access scenarios and oversight arrangements, with a
+  grouped variance-based sensitivity analysis, and builds a public comment on the EPA
+  proposed rule "Alaska Underground Injection Control (UIC) Program; Class VI Primacy"
+  (91 FR 68091, docket EPA-HQ-OW-2026-4588) with its technical attachment. Code is
+  licensed under BSD-3-Clause; text, figures and derived data under CC BY 4.0.
 authors:
   - family-names: Gupta
     given-names: Avin
+    affiliation: Independent researcher
     email: iamavingupta@gmail.com
 keywords:
   - reliability
@@ -17,3 +29,5 @@ keywords:
   - discrete-event simulation
   - Class VI
   - underground injection control
+  - carbon storage
+  - regulatory oversight

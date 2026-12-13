@@ -54,4 +54,4 @@ results/        generated outputs (git-ignored except small summaries and tables
 
 ## Citation
 
-See `CITATION.cff`. Code is BSD-3-Clause; text, figures and derived data are CC BY 4.0.
+See `CITATION.cff` (Zenodo deposit metadata is in `.zenodo.json`). Code is BSD-3-Clause; text, figures and derived data are CC BY 4.0.
