@@ -24,6 +24,7 @@ from typing import Any
 
 import jinja2
 import numpy as np
+import yaml
 from scipy.stats import poisson
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -580,6 +581,10 @@ def derive_values(cfg: RootConfig, res: dict[str, Any]) -> dict[str, Any]:
     v["nureg_demand"] = [nmap[c] for c in ("PLP", "AOV_FTC") if c in nmap]
     v["nureg_demand_sum"] = sum(float(n["mean"]) for n in v["nureg_demand"])
     v["git_commit"] = git_commit()
+    cff = yaml.safe_load((ROOT / "CITATION.cff").read_text())
+    v["release"] = f"v{cff['version']}"
+    v["doi"] = str(cff["doi"])
+    v["doi_url"] = f"https://doi.org/{v['doi']}"
     v["ov"] = ov.model_dump()
     v["sis"] = cfg.sis.model_dump()
     v["numerics"] = cfg.numerics.model_dump()

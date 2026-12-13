@@ -8,7 +8,7 @@ link-citations: true
 
 # 1. Purpose and scope
 
-This attachment condenses the methods, verification and results behind the comment on EPA's proposed approval of Alaska's Class VI primacy application (91 FR 68091, Docket EPA-HQ-OW-2026-4588). It is written for agency technical staff. The computations are reproducible from the repository `remote-monitoring-reliability` (code at commit {{ git_commit[:12] }} at the time of the build; `make all`, configuration `configs/{{ cfg_name }}.yaml`, seed {{ seed }}). Every number here is read from the result files of that run.
+This attachment condenses the methods, verification and results behind the comment on EPA's proposed approval of Alaska's Class VI primacy application (91 FR 68091, Docket EPA-HQ-OW-2026-4588). It is written for agency technical staff. The computations are reproducible from the repository `remote-monitoring-reliability` (release {{ release }}, archived at {{ doi_url }}; `make all`, configuration `configs/{{ cfg_name }}.yaml`, seed {{ seed }}). Every number here is read from the result files of that run.
 
 The question studied is: for defined monitoring architectures and operational assumptions, what are the distributions of the time from the onset of an injection-related anomaly to (a) automatic protective action, (b) operator awareness and (c) regulator awareness; which component reliabilities, redundancies, repair logistics and review intervals control them; and how much do redundancy and data-access protocols change them. The physical signal is held fixed; only the observing and oversight system is modeled. All scenario parameters not taken from a cited source are hypothetical and are marked as such. No claim is made about any real facility.
 

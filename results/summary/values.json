@@ -5163,7 +5163,10 @@
   }
  ],
  "nureg_demand_sum": 0.000349,
- "git_commit": "f130c2bd505912a31f52c6fd3e718e95426e733c",
+ "git_commit": "a2171816220e9daca0efef171b0885bd4784a4a3",
+ "release": "v1.0.1",
+ "doi": "10.5281/zenodo.25147131",
+ "doi_url": "https://doi.org/10.5281/zenodo.25147131",
  "ov": {
   "alarm_ack_mean": 1.0,
   "alarm_phases": 2,
@@ -5243,6 +5246,6 @@
   "funding": "This work received no funding.",
   "competing": "The author declares no competing interests."
  },
- "date": "December 12, 2026",
+ "date": "December 13, 2026",
  "figdir": "/Users/avingupta/Documents/research/remote-monitoring-reliability/results/figures"
 }

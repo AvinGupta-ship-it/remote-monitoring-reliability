@@ -1,5 +1,7 @@
 # remote-monitoring-reliability
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25147131.svg)](https://doi.org/10.5281/zenodo.25147131)
+
 Stochastic reliability model of monitoring, telemetry, inspection and reporting chains at
 remote geologic CO2 injection (UIC Class VI) facilities: time-to-awareness distributions,
 unavailability and missed-reporting probabilities for a catalog of monitoring
@@ -54,4 +56,9 @@ results/        generated outputs (git-ignored except small summaries and tables
 
 ## Citation
 
-See `CITATION.cff` (Zenodo deposit metadata is in `.zenodo.json`). Code is BSD-3-Clause; text, figures and derived data are CC BY 4.0.
+Gupta, A. (2026). remote-monitoring-reliability: time to awareness for monitoring-to-oversight
+chains at remote CO2 injection facilities (v1.0.1). Zenodo. https://doi.org/10.5281/zenodo.25147131
+
+The concept DOI 10.5281/zenodo.25147131 resolves to the latest archived release. Citation metadata is
+in `CITATION.cff` and Zenodo deposit metadata in `.zenodo.json`. Code is BSD-3-Clause; text, figures
+and derived data are CC BY 4.0.
